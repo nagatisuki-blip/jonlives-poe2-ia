@@ -1,0 +1,37 @@
+# Binários e builds
+*.exe
+*.dll
+*.zip
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+
+# Segredos e dados pessoais — NUNCA commitar
+*.pem
+*.key
+*.pub
+id_rsa*
+.env
+*.env*
+credentials*
+*secret*
+*token*
+*.pfx
+*.p12
+
+# Logs, prints e mídia de depuração
+*.log
+*.jpg
+*.png
+*.mp4
+*.m4a
+*.mp3
+*.bmp
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

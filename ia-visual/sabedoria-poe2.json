@@ -1,0 +1,347 @@
+{
+  "atualizado_em": "2026-12-07T11:32:09.127797-03:00",
+  "equipamento": {
+    "comprar_com_ouro": [
+      "anel de topazio com resistencia a raio + vida maxima (prioridade 1)",
+      "botas com velocidade de movimento + vida (prioridade 2)",
+      "maca de 2 maos com dano fisico adicionado + % dano fisico + velocidade de ataque",
+      "amuleto ambar com forca + resistencia"
+    ],
+    "guardar": [
+      "Chaos Orb",
+      "Divine Orb",
+      "Mirror of Kalandra"
+    ],
+    "nao_comprar": "item so com dano elemental na arma; item sem vida nem resistencia; nada que custe orbe Exaltado/Caos no Ato 2",
+    "nao_usar": "Vaal Orb — pode quebrar o item",
+    "prioridade_afixos": [
+      "vida maxima",
+      "resistencias elementais",
+      "forca",
+      "armadura"
+    ]
+  },
+  "farm_xp": {
+    "frascos": "Gigante (Nv. 23) de vida e mana; recarregam ao matar",
+    "meta": "chegar ao nivel 28,5 antes de Jamanra (chefe final do Ato 2) — abaixo disso ha penalidade forte de XP",
+    "prioridade": "subir de nivel primeiro; missao depois",
+    "zonas": [
+      "Keth",
+      "Cidade Perdida"
+    ]
+  },
+  "fontes": [
+    "https://pathofexile2.wiki.fextralife.com/Keth",
+    "https://pathofexile2.wiki.fextralife.com/The+City+of+Seven+Waters",
+    "https://game8.co/games/Path-of-Exile-2/archives/488804",
+    "https://mobalytics.gg/poe-2/guides/guythatdies-how-to-complete-act-2",
+    "https://gamerant.com/path-of-exile-2-poe2-warrior-leveling-build-passives-skills-gear/",
+    "https://exiledascendants.com/poe2/leveling-guides/warrior-slams",
+    "https://youtu.be/Y8oW6ENGrCk",
+    "https://youtu.be/uU8zZfqNvUM"
+  ],
+  "fontes_web": {
+    "keth": {
+      "url": "https://pathofexile2.wiki.fextralife.com/Keth",
+      "frases": [
+        "From Path of Exile 2 Keth image These rivers now carry only tides of sand.",
+        "Keth is a Location in Path of Exile 2 (POE 2) .",
+        "Keth is a location in Act II that can be accessed from the Desert Map after defeating The Perennial King in Halani Gates .",
+        "Locate the Abandoned Shrine through a door inside a building that is still intact.",
+        "Inside, you can find several piles of gold and a rare chest containing a Magic Amulet that is guarded by monsters hiding under the sand."
+      ],
+      "n_frases": 5
+    },
+    "cidade_sete_aguas": {
+      "url": "https://pathofexile2.wiki.fextralife.com/The+City+of+Seven+Waters",
+      "frases": [
+        "From Path of Exile 2 The City of Seven Waters Quest Location Keth NPC Pickup Zarka Requirements N/A Other NPCs The Water Goddess The City of Seven Waters is a Quest in Path of Exile 2 (Poe 2) .",
+        "Players will have to gain entry to Keth Sanctum to end the Water Goddess's suffering.",
+        "Path of Exile 2 The City of Seven Waters Quest Description Quest Begin Description Use the Desert Map to travel to Keth.",
+        "Quest Complete Description You have found the Essence of Water at the heart of Keth.",
+        "The City of Seven Waters Path of Exile 2 Quest Walkthrough When you reach Keth , make your way east then up north.",
+        "Follow the wall on the left down south and continue making your way east to northeast, you will cross a bridge and reach a platform in the middle of a teardrop-shaped arena with an entrance to the Lost City .",
+        "Continue down the path going south, go all the way down until you reach a large archway to a set of stairs that leads to Keth Sanctum .",
+        "Go to the path on the right to reach a large room with the large enemy, Azarian the Forsaken Son ."
+      ],
+      "n_frases": 8
+    }
+  },
+  "personagem": {
+    "anel_protegido": "Pecado Original — NAO trocar sem o Joao pedir",
+    "ato": 2,
+    "classe": "Guerreiro",
+    "escudo": 126,
+    "local": "A Caravana Ardura",
+    "mana": 184,
+    "missao": "A Cidade das Sete Aguas",
+    "nivel": 27,
+    "nome": "Darkmaister",
+    "ponto_forte": "caos 49% — ajuda contra a Kabala (dano de caos/veneno)",
+    "ponto_fraco": "raio 1% — serpentes do Cla da Serpente dao dano de raio/veneno",
+    "resistencias": {
+      "caos": 49,
+      "fogo": 32,
+      "gelo": 11,
+      "raio": 1
+    },
+    "vida": 640
+  },
+  "regras_decisao": {
+    "azarian": {
+      "descricao": "Arena com um braseiro em cada canto: nao mirar ataques de area nos cantos e manter o Azarian longe deles. Ficar atras dele; bloquear cones de fogo com Erguer Escudo (RT); recuar com Salto Impactante (LB) com HP baixo.",
+      "fonte": "guia-aprendizado.md — Azarian"
+    },
+    "combo_grupo": {
+      "descricao": "Pancada Giratoria (Y) prepara atordoamento pesado; Esmaga-Ossos (RB) detona; Golpe com Maca (X) limpa o resto. Sempre comecar o combo pelo Y a cada novo inimigo.",
+      "fonte": "guia-aprendizado.md — Build Guerreiro com Maca",
+      "sequencia": [
+        "Y",
+        "RB",
+        "X"
+      ]
+    },
+    "escudo_recarrega": {
+      "descricao": "Escudo de energia recarrega sozinho apos alguns segundos sem tomar dano. Com HP < 65% e 4 s sem dano, ficar parado ate 3 s para o escudo recarregar, em vez de continuar andando/atacando.",
+      "fonte": "guia-aprendizado.md — Defesas"
+    },
+    "kabala": {
+      "descricao": "Quando ela levanta paredes de osso, sempre ha UMA saida aberta — sair do Poco de Veneno por ela antes do mergulho. O mergulho tem circulo vermelho no chao: sair dele. Quando ela invoca cobras, ela fica parada — e a janela para bater e encher o atordoamento.",
+      "fonte": "guia-aprendizado.md — Kabala"
+    },
+    "rajada_chefe": {
+      "descricao": "Queda de HP >= 10% num so tick e rajada de chefe (mergulho da Kabala, cone do Azarian): recuar na hora com Salto Impactante (LB) + Erguer Escudo (RT) e beber frasco se HP < 85%.",
+      "fonte": "guia-aprendizado.md — Kabala / Azarian"
+    },
+    "ritmo_combate": {
+      "descricao": "A melhor janela de ataque e DEPOIS de desviar do ataque telegrafado do inimigo. Apos um recuo por rajada, reposicionar 1,5 s para o lado antes de atacar de novo — nunca voltar batendo na hora.",
+      "fonte": "Mano Imp — guia de iniciantes (youtu.be/Y8oW6ENGrCk)"
+    },
+    "so_atacar_com_certeza": {
+      "descricao": "So atacar com barra de vida vermelha confirmada, ou com inimigo por movimento MUITO perto (<=120 px) enquanto estiver tomando dano. NPCs da vila nao tem barra vermelha e nao dao dano — nunca atacar eles.",
+      "fonte": "ia-visual-evolucao.md — erro 3 (ataque no vazio / NPCs)"
+    },
+    "sobrevivencia_keth": {
+      "descricao": "Em Keth, frasco de vida aos 85% de HP (nao esperar cair). Nao ficar parado no meio de veneno/areia viva. Recuar 4 s para o escudo recarregar quando HP < 65%. Parar sozinho se HP < 15%.",
+      "fonte": "guia-aprendizado.md — Sobrevivencia"
+    }
+  },
+  "rota": {
+    "bonus_permanentes_ato2": [
+      "Kabala (Keth, Venom Pit): Livro de Especializacao = +2 pontos passivos de arma — clicar com botao direito no livro",
+      "Vale dos Titas: reliquias no altar (Ancient Vows)",
+      "Espiras de Deshar — Irmas de Garukhan: +10% resistencia a raio PERMANENTE (remedio do ponto fraco)",
+      "Deshar: carta do Dekhara = +2 pontos passivos"
+    ],
+    "caravana_para_keth": "sair da Caravana a pe rumo OSO ate o deserto/Keth (o mapa do waypoint nao navega com o controle virtual)",
+    "cidade_perdida_para_buried_shrines": "entrada diretamente oposta a entrada da Cidade Perdida",
+    "keth_para_cidade_perdida": "entrada no canto diagonalmente oposto ao Ponto de Rota de Keth, seguir pela borda externa; referencia final: ponte para plataforma no meio de arena em forma de lagrima",
+    "ordem": [
+      "Caravana Ardura",
+      "Mapa do Deserto",
+      "Keth",
+      "Cidade Perdida",
+      "Buried Shrines",
+      "Coracao de Keth (Azarian)",
+      "falar com Zarka"
+    ],
+    "prioridade_mapa": "icones com '+' no mapa dao bonus permanente — fazer 100% deles"
+  },
+  "versao": 1,
+  "unicos_ato2": [
+    {
+      "nome": "Pecado Original",
+      "base": "Anel de Ametista",
+      "nivel": 20,
+      "forca": null,
+      "destreza": null,
+      "atributos": "100% do dano elemental convertido em caos; +(17-23)% resistencia a caos",
+      "onde": "drop aleatorio (area Nv. 20+) ou Orbe do Acaso em Anel de Ametista",
+      "prioridade": "EQUIPADO — nao trocar sem o Joao pedir",
+      "status": "equipado"
+    },
+    {
+      "nome": "Goldrim",
+      "base": "Felt Cap (elmo)",
+      "nivel": 1,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+35% a todas as resistencias elementais (aprox.) — resolve o raio em 1%",
+      "onde": "drop aleatorio Ato 1-2 ou Orbe do Acaso em Felt Cap",
+      "prioridade": "ALTISSIMA — e o remedio mais rapido para o ponto fraco (raio 1%)",
+      "status": "procurar"
+    },
+    {
+      "nome": "Astramentis",
+      "base": "Stellar Amulet (amuleto)",
+      "nivel": 25,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+50-100 em todos os atributos; -4 dano fisico recebido de ataques",
+      "onde": "drop aleatorio (area Nv. 25+)",
+      "prioridade": "ALTA — resolve requisitos de FOR/DES dos equipamentos",
+      "status": "procurar"
+    },
+    {
+      "nome": "Hrimnor's Hymn",
+      "base": "Oak Greathammer (maca 2M)",
+      "nivel": 4,
+      "forca": null,
+      "destreza": null,
+      "atributos": "Habilidades de Slam causam um Aftershock adicional",
+      "onde": "drop aleatorio ou Orbe do Acaso em Oak Greathammer",
+      "prioridade": "ALTA — combo perfeito com Pancada Giratoria/EsMaga-Ossos",
+      "status": "procurar"
+    },
+    {
+      "nome": "Horns of Bynden",
+      "base": "Rusted Greathelm (elmo)",
+      "nivel": null,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+1 Furia (Rage) por acerto corpo a corpo — 30 stacks = 30% mais dano de ataque",
+      "onde": "drop aleatorio ou Orbe do Acaso em Rusted Greathelm",
+      "prioridade": "ALTA — dano de Guerreiro",
+      "status": "procurar"
+    },
+    {
+      "nome": "Brain Rattler",
+      "base": "Studded Greatclub (maca 2M)",
+      "nivel": 16,
+      "forca": 38,
+      "destreza": null,
+      "atributos": "dano de raio + chance de choque",
+      "onde": "drop aleatorio (area Nv. 16+)",
+      "prioridade": "MEDIA — bom, mas dano de raio nao combina com Pecado Original (vira caos mesmo assim)",
+      "status": "procurar"
+    },
+    {
+      "nome": "Titanrot Cataphract",
+      "base": "Maraketh Cuirass (peito)",
+      "nivel": 20,
+      "forca": 42,
+      "destreza": null,
+      "atributos": "623 armadura; +11% FOR; chance de provocar (taunt); sem regeneracao de vida",
+      "onde": "drop aleatorio (area Nv. 20+)",
+      "prioridade": "MEDIA-ALTA — muita armadura para o Darkmaister (Nv. 27, 51 FOR)",
+      "status": "procurar"
+    },
+    {
+      "nome": "Wanderlust",
+      "base": "Wrapped Sandals (botas)",
+      "nivel": null,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+velocidade de movimento; nao pode ser congelado",
+      "onde": "drop aleatorio Ato 1-2 ou Orbe do Acaso em Wrapped Sandals",
+      "prioridade": "ALTA — velocidade de movimento nas botas e obrigatoria",
+      "status": "procurar"
+    },
+    {
+      "nome": "Blackheart",
+      "base": "Iron Ring (anel)",
+      "nivel": 1,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+40-60 vida maxima; +20-30% resistencia a fogo; dano de caos em ataques",
+      "onde": "drop aleatorio Ato 1",
+      "prioridade": "MEDIA — bom para o segundo slot se nao houver topazio",
+      "status": "procurar"
+    },
+    {
+      "nome": "Wulfsbane",
+      "base": "Painted Tower Shield (escudo)",
+      "nivel": null,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+vida; +FOR; limiar de atordoamento; intimida ao bloquear",
+      "onde": "drop aleatorio",
+      "prioridade": "MEDIA — so se jogar de 1 mao + escudo",
+      "status": "procurar"
+    },
+    {
+      "nome": "Chober Chaber",
+      "base": "Leaden Greathammer (maca 2M)",
+      "nivel": 33,
+      "forca": 76,
+      "destreza": null,
+      "atributos": "dano fisico + chance de mutilar (maim)",
+      "onde": "drop aleatorio (area Nv. 33+)",
+      "prioridade": "MEDIA — para daqui a alguns niveis (Darkmaister Nv. 27)",
+      "status": "aguardar nivel"
+    },
+    {
+      "nome": "Frostbreath",
+      "base": "Slim Mace (maca 1M)",
+      "nivel": 10,
+      "forca": null,
+      "destreza": null,
+      "atributos": "todo dano contribui para congelamento",
+      "onde": "drop aleatorio ou Orbe do Acaso em Slim Mace",
+      "prioridade": "BAIXA — build e de slam fisico/caos, nao de gelo",
+      "status": "ignorar"
+    },
+    {
+      "nome": "Infernoclasp",
+      "base": "Plate Belt (cinto)",
+      "nivel": 24,
+      "forca": null,
+      "destreza": null,
+      "atributos": "+100-150 armadura; +10-20 FOR",
+      "onde": "drop aleatorio (area Nv. 24+)",
+      "prioridade": "MEDIA — cinto com armadura e FOR",
+      "status": "procurar"
+    },
+    {
+      "nome": "Defiance of Destiny",
+      "base": "Jade Amulet (amuleto)",
+      "nivel": 8,
+      "forca": null,
+      "destreza": null,
+      "atributos": "recupera 20-30% da vida perdida antes de ser atingido; +vida; +FOR",
+      "onde": "drop aleatorio Ato 1-2",
+      "prioridade": "MEDIA — sobrevivencia",
+      "status": "procurar"
+    },
+    {
+      "nome": "Corpsewade",
+      "base": "Iron Greaves (botas)",
+      "nivel": 11,
+      "forca": 20,
+      "destreza": null,
+      "atributos": "botas com vida/armadura",
+      "onde": "drop aleatorio",
+      "prioridade": "BAIXA — so se nao houver bota com velocidade de movimento",
+      "status": "ignorar"
+    }
+  ],
+  "equipamento_leitura": {
+    "como_reconhecer_unico": "nome do item em cor laranja/dourada (texto unico) — no chao e no tooltip; item magico e azul, raro e amarelo, normal e branco",
+    "como_ler_requisito": "no tooltip do item, os requisitos (nivel, FOR, DES) aparecem em VERMELHO quando o personagem nao cumpre — vermelho = nao equipa; branco = pode equipar",
+    "como_conseguir_unicos": "drop aleatorio de monstros/chefes/baus na zona do nivel certo; Orbe do Acaso na base normal certa pode virar o unico daquela base (ex.: Felt Cap -> Goldrim, Rusted Greathelm -> Horns of Bynden, Oak Greathammer -> Hrimnor's Hymn)",
+    "ordem_prioridade_equipar": [
+      "vida maxima",
+      "resistencias elementais",
+      "forca",
+      "armadura"
+    ],
+    "regras": [
+      "nunca trocar o Pecado Original sem o Joao pedir",
+      "segundo slot de anel: topazio (raio+vida) ou Esmeralda do Lince (+37 vida, +122 precisao)",
+      "botas SEMPRE com velocidade de movimento",
+      "frasco Gigante (Nv. 23)",
+      "nao gastar Exaltado/Caos em item que vai trocar logo",
+      "nao usar Vaal Orb"
+    ],
+    "talentos_prioridade": [
+      "nos de Forca",
+      "Esmagamento Brutal",
+      "Metal Robusto",
+      "Implacavel",
+      "Esmagador de Cranios",
+      "Dividir a Terra",
+      "soquete de joia"
+    ],
+    "talentos_regra": "a IA LE e RECOMENDA, mas NAO aloca ponto sozinha: sem OCR ela nao le o nome do no com certeza — um ponto errado custa ouro para respeitar. Quando houver ponto disponivel, ela avisa no status e no log com a recomendacao."
+  }
+}
