@@ -1,0 +1,79 @@
+{
+  "_comentario": "CONFIG DA IA VISUAL — PoE 2 (Darkmaister). Editavel pelo Joao: mude um valor, salve o arquivo e a proxima rodada ja usa o novo valor. Nao precisa mexer no codigo. Se um valor estiver fora do limite, a IA usa o limite mais proximo e avisa no log. Se o arquivo estiver invalido, a IA usa os valores padrao e avisa no log. NUNCA apague uma chave — so mude o numero/texto depois dos dois pontos.",
+  "combo": {
+    "_doc": "Combo Y (Pancada) -> RB (Esmaga) -> X (Golpe). Pausa entre combos evita bater sem parar. Contra chefe o respiro e maior (2 s de lado com escudo). REVIDAR: apanhando de inimigo confirmado, bate de volta na hora — so com HP >= revidar_hp_min e mana >= revidar_mana_min; com HP abaixo disso foge/recupera primeiro.",
+    "pausa_entre_combos_s": 0.8,
+    "respiro_chefe_s": 2.0,
+    "revidar_hp_min": 0.5,
+    "revidar_mana_min": 0.15,
+    "pausa_multi_s": 0.3
+  },
+  "equipar": {
+    "_doc": "Equipar item unico melhor que o atual (por tier + tamanho na grade + requisito em vermelho). NUNCA equipa anel 1x1 (o Pecado Original e anel — so o Joao troca) e nunca equipa arma 2M (DPS nao verificavel sem OCR). So 1 tentativa por rodada, so sem inimigo por perto e com HP >= 70%. O botao de inventario do controle NAO esta confirmado (a View abriu o mapa) — por isso a maquina aborta se a tela pausar.",
+    "hp_min_equipar": 0.7,
+    "tentativas_por_rodada": 1
+  },
+  "frascos": {
+    "_doc": "Frascos pelo D-pad (cima = vida, direita = mana). O frasco cura ao longo de 2-3 s, por isso o cooldown e de 3 s (vida) e 5 s (mana) quando nao e critico — beber a cada 1 s gasta carga sem curar mais. Em critico o cooldown cai para nao morrer por nao beber. Se 3 frascos seguidos nao fizerem efeito, o frasco e suprimido por 60 s (frasco vazio).",
+    "cooldown_mana_critico_s": 2.5,
+    "cooldown_mana_s": 5.0,
+    "cooldown_vida_critico_s": 1.0,
+    "cooldown_vida_s": 3.0,
+    "hp_critico": 0.25,
+    "hp_mana": 0.3,
+    "hp_vida": 0.85,
+    "hp_vida_chefe": 0.9,
+    "mana_critico": 0.1
+  },
+  "geral": {
+    "_doc": "Configuracao geral da rodada.",
+    "duracao_s": 600,
+    "modo": "jogar",
+    "rumo": "OSO"
+  },
+  "mouse": {
+    "_doc": "MOUSE VIRTUAL (alem do controle ViGEm): mouse de verdade via pynput, com movimento humano em curva. So para MENUS e INVENTARIO — nunca move o personagem no mundo (isso e so o controle analogico). Comandos editaveis: ligue/desligue cada um com true/false. mover_ms = duracao do movimento em milissegundos. O inventario abre com a tecla I (confirmado no config do jogo) quando a View do controle abre o mapa em vez do inventario; equipar e com botao direito no item (o PoE 2 equipa com clique direito no inventario).",
+    "ativado": true,
+    "centro_x": 720,
+    "centro_y": 450,
+    "comandos": {
+      "botao_direito": true,
+      "clicar": true,
+      "duplo_clique": false,
+      "mover": true,
+      "rolar": false
+    },
+    "mover_ms": 400
+  },
+  "movimento": {
+    "_doc": "Movimento e fuga de parede. Travado = bordas paradas por tempo_travado_s andando. 1a travada desvia 90 graus, 2a volta 180 graus com salto LB, 3a gira 135 graus e fixa o rumo novo por fuga_3a_s (60 s: com 20 s ele voltava ao mesmo bolso de pedras). Setor que travou 2x fica punido por setor_punido_s — o explorar evita andar para la.",
+    "fuga_3a_s": 60,
+    "janela_travadas_s": 60,
+    "setor_punido_s": 60,
+    "tempo_travado_s": 1.2
+  },
+  "sensor": {
+    "_doc": "Sensor de inimigo (barra vermelha). SIM so quando: barra PERTO (ate distancia_max_px) OU dano confirmado no HP. Regra do Joao (16/12/2026): so atacar com inimigo confirmado.",
+    "barra_area_max": 600,
+    "barra_area_min": 20,
+    "barra_aspecto_min": 4.0,
+    "barra_fill_min": 0.55,
+    "barra_h_max": 6,
+    "barra_h_min": 2,
+    "barra_w_max": 90,
+    "barra_w_min": 16,
+    "distancia_max_px": 250,
+    "estabilidade_px": 80,
+    "leituras_confirmar": 2,
+    "tempo_sem_confirmacao_s": 2.5
+  },
+  "sobrevivencia": {
+    "_doc": "Sobrevivencia acima de tudo. Rajada = queda brusca de HP num tick (ex.: -22% do chefe Maraketh). Apos rajada a IA afasta com LB+RT e bebe frasco urgente. RECUPERAR LONGE: com HP baixo foge para longe e so volta com HP >= hp_voltar_luta e 4 s sem dano.",
+    "afastar_chefe_s": 4.0,
+    "hp_recuperar": 0.35,
+    "hp_recuperar_chefe": 0.6,
+    "hp_voltar_luta": 0.7,
+    "rajada_min": 0.1,
+    "janela_ataque_s": 1.5
+  }
+}

@@ -6,7 +6,7 @@ IA VISUAL — Path of Exile 2 (Darkmaister, Guerreiro Nv.26, Keth)
 Ve a tela do jogo em tempo real (mss + OpenCV), decide o que fazer e
 controla o Darkmaister pelo controle virtual ViGEm (via o feeder
 persistente MuseControlePersistente, que aplica o estado de
-C:\\Users\\SEU_USUARIO\\Muse\\controle-estado.txt a cada ~100ms).
+C:\\Users\\joaoluiz\\Muse\\controle-estado.txt a cada ~100ms).
 
 O QUE ELA ENXERGA:
   - HP e mana pelos orbes (mesmas formulas do piloto-combate.ps1)
@@ -71,7 +71,7 @@ Modos:
   --duracao SEG   : tempo maximo da rodada (padrao 600).
   --rumo LX,LY   : direcao de exploracao (analogico esquerdo, -20000..20000).
 
-Parada: escrever PARAR em C:\\Users\\SEU_USUARIO\\Muse\\ia-visual-controle.txt
+Parada: escrever PARAR em C:\\Users\\joaoluiz\\Muse\\ia-visual-controle.txt
         ou esperar a duracao. Ao sair, zera o controle e grava o resumo.
 """
 import argparse
@@ -92,7 +92,7 @@ import mss
 import tkinter as tk
 
 # ---------------------------------------------------------------- constantes
-MUSE = Path(r"C:\Users\SEU_USUARIO\Muse")
+MUSE = Path(r"C:\Users\joaoluiz\Muse")
 ESTADO = MUSE / "controle-estado.txt"
 LOG = MUSE / "ia-visual-log.txt"
 STATUS = MUSE / "ia-visual-status.json"
@@ -104,6 +104,7 @@ CX, CY = 720, 450
 
 # Botoes XUSB (mesmos do piloto-combate.ps1)
 A, B, X, Y, LB, RB = 4096, 8192, 16384, 32768, 256, 512
+VIEW, START_BTN = 32, 16  # View (Back) abre o inventario; Start abre o menu
 # D-pad (campo BOTOES do controle virtual)
 DPAD_CIMA, DPAD_BAIXO, DPAD_ESQ, DPAD_DIR = 1, 2, 4, 8
 
@@ -150,6 +151,168 @@ def carregar_sabedoria():
     return dict(SABEDORIA_PADRAO)
 
 # ---------------------------------------------------------------- util
+def max_corrida_horizontal(mascara):
+    """Maior corrida horizontal de pixels True, em qualquer linha.
+
+    Usado no detector de chefe: a barra de vida do chefe e uma linha
+    horizontal longa e fina; a pedra vermelha e fragmentada. Medido nos
+    prints de 07/12/2026: barra da Bruxa Cultista = 208 px; sem chefe =
+    78 px (pedra), 54 px (tela da morte), 4 px (vivo). Limiar 150 px.
+    """
+    m = np.asarray(mascara).astype(np.int8)
+    if m.size == 0 or not m.any():
+        return 0
+    pad = np.zeros((m.shape[0], 1), dtype=np.int8)
+    d = np.diff(np.concatenate([pad, m, pad], axis=1), axis=1)
+    ini = np.argwhere(d == 1)
+    fim = np.argwhere(d == -1)
+    if len(ini) == 0:
+        return 0
+    return int(np.max(fim[:, 1] - ini[:, 1]))
+
+
+def validar_barra_inimigo(w, h, area):
+    """Barra de vida de verdade x fragmento de pedra vermelha (Vale dos Titas).
+
+    Medido em ~300 prints (07/12/2026): a pedra vermelha gera componentes
+    w 8-14, h 7-9, aspecto ~1,0-1,4 e preenchimento 0,26-0,48; barra de
+    verdade (ex.: print-ia-revive2, print-jogo-008, print-ia-relog) tem
+    w 23-27, h 2-5, aspecto 4,8-13,5 e preenchimento 0,59-0,98. Exigir
+    formato de barra: comprida e fina, bem preenchida — pedra nao passa.
+    """
+    s = CONFIG["sensor"]
+    if not (s["barra_w_min"] <= w <= s["barra_w_max"]
+            and s["barra_h_min"] <= h <= s["barra_h_max"]
+            and s["barra_area_min"] <= area <= s["barra_area_max"]):
+        return False
+    if area / (w * h) < s["barra_fill_min"]:
+        return False
+    if w / h < s["barra_aspecto_min"]:
+        return False
+    return True
+
+
+# ------------------------------------------------- config editavel (Joao)
+# Arquivo ia-config.json ao lado deste script (no PC:
+# C:\Users\joaoluiz\Muse\ia-visual-poe2\ia-config.json). O Joao edita
+# os numeros e a proxima rodada ja usa — sem mexer no codigo. Lido
+# no inicio de cada rodada (IAVisual.__init__); arquivo ausente ou
+# invalido = valores padrao abaixo + aviso no log. Valores fora do
+# limite sao ajustados para o limite mais proximo (nunca quebram a IA).
+CONFIG_ARQUIVO = Path(__file__).resolve().parent / "ia-config.json"
+CONFIG_PADRAO = {
+    "geral": {"modo": "jogar", "duracao_s": 600, "rumo": "OSO"},
+    "sensor": {"barra_w_min": 16, "barra_w_max": 90, "barra_h_min": 2,
+               "barra_h_max": 6, "barra_area_min": 20, "barra_area_max": 600,
+               "barra_fill_min": 0.55, "barra_aspecto_min": 4.0,
+               "distancia_max_px": 250, "estabilidade_px": 80,
+               "leituras_confirmar": 2, "tempo_sem_confirmacao_s": 2.5},
+    "frascos": {"hp_vida": 0.85, "hp_vida_chefe": 0.90, "hp_mana": 0.30,
+                "hp_critico": 0.25, "mana_critico": 0.10,
+                "cooldown_vida_s": 3.0, "cooldown_vida_critico_s": 1.0,
+                "cooldown_mana_s": 5.0, "cooldown_mana_critico_s": 2.5},
+    "sobrevivencia": {"rajada_min": 0.10, "afastar_chefe_s": 4.0,
+                      "hp_recuperar": 0.35, "hp_recuperar_chefe": 0.60,
+                      "hp_voltar_luta": 0.70, "janela_ataque_s": 1.5},
+    "combo": {"pausa_entre_combos_s": 0.8, "respiro_chefe_s": 2.0,
+              "revidar_hp_min": 0.50, "revidar_mana_min": 0.15,
+              "pausa_multi_s": 0.3},
+    "movimento": {"tempo_travado_s": 1.2, "janela_travadas_s": 60,
+                  "fuga_3a_s": 60, "setor_punido_s": 60},
+    "equipar": {"hp_min_equipar": 0.70, "tentativas_por_rodada": 1},
+    # MOUSE VIRTUAL (Joao, 07/12/2026 16:59): alem do controle ViGEm,
+    # um mouse virtual (pynput, movimento humano em curva) para menus
+    # e inventario — onde o controle nao alcanca ou o botao nao esta
+    # confirmado (ex.: abrir o inventario com a tecla I). Cada comando
+    # pode ser ligado/desligado aqui. O mouse NUNCA move o personagem
+    # no mundo (so o controle analogico move); so clica em menus.
+    "mouse": {"ativado": True, "centro_x": 720, "centro_y": 450,
+              "mover_ms": 400,
+              "comandos": {"mover": True, "clicar": True,
+                           "duplo_clique": False, "botao_direito": True,
+                           "rolar": False}},
+}
+# (secao, chave) -> (min, max): fora disso, ajusta para o limite.
+CONFIG_LIMITES = {
+    ("sensor", "barra_w_min"): (4, 40), ("sensor", "barra_w_max"): (20, 200),
+    ("sensor", "barra_h_min"): (1, 4), ("sensor", "barra_h_max"): (3, 12),
+    ("sensor", "barra_area_min"): (5, 200), ("sensor", "barra_area_max"): (100, 2000),
+    ("sensor", "barra_fill_min"): (0.2, 0.9), ("sensor", "barra_aspecto_min"): (2.0, 8.0),
+    ("sensor", "distancia_max_px"): (100, 600), ("sensor", "estabilidade_px"): (20, 200),
+    ("sensor", "leituras_confirmar"): (1, 5), ("sensor", "tempo_sem_confirmacao_s"): (0.5, 10.0),
+    ("frascos", "hp_vida"): (0.5, 0.98), ("frascos", "hp_vida_chefe"): (0.5, 0.98),
+    ("frascos", "hp_mana"): (0.1, 0.9), ("frascos", "hp_critico"): (0.1, 0.5),
+    ("frascos", "mana_critico"): (0.0, 0.5),
+    ("frascos", "cooldown_vida_s"): (0.5, 10.0), ("frascos", "cooldown_vida_critico_s"): (0.5, 5.0),
+    ("frascos", "cooldown_mana_s"): (0.5, 15.0), ("frascos", "cooldown_mana_critico_s"): (0.5, 10.0),
+    ("sobrevivencia", "rajada_min"): (0.03, 0.5), ("sobrevivencia", "afastar_chefe_s"): (1.0, 20.0),
+    ("sobrevivencia", "hp_recuperar"): (0.15, 0.8), ("sobrevivencia", "hp_recuperar_chefe"): (0.3, 0.9),
+    ("sobrevivencia", "hp_voltar_luta"): (0.5, 0.95),
+    ("sobrevivencia", "janela_ataque_s"): (0.5, 3.0),
+    ("combo", "pausa_entre_combos_s"): (0.0, 3.0), ("combo", "respiro_chefe_s"): (0.0, 5.0),
+    ("combo", "pausa_multi_s"): (0.1, 0.8),
+    ("combo", "revidar_hp_min"): (0.2, 0.9), ("combo", "revidar_mana_min"): (0.0, 0.6),
+    ("movimento", "tempo_travado_s"): (0.5, 5.0), ("movimento", "janela_travadas_s"): (10, 300),
+    ("movimento", "fuga_3a_s"): (10, 180), ("movimento", "setor_punido_s"): (10, 300),
+    ("equipar", "hp_min_equipar"): (0.5, 0.95), ("equipar", "tentativas_por_rodada"): (1, 3),
+    ("mouse", "centro_x"): (0, 1440), ("mouse", "centro_y"): (0, 900),
+    ("mouse", "mover_ms"): (100, 2000),
+    ("geral", "duracao_s"): (60, 3600),
+}
+
+
+def carregar_config():
+    """Le ia-config.json (ao lado do script) e mescla com o padrao.
+
+    Devolve (cfg, origem, alterados): cfg = dict aninhado pronto para
+    uso; origem = 'arquivo' | 'padrao' | 'padrao (arquivo invalido)';
+    alterados = lista de 'secao.chave=valor' diferentes do padrao.
+    Chaves desconhecidas sao ignoradas; valores invalidos usam o padrao.
+    """
+    cfg = {s: dict(v) for s, v in CONFIG_PADRAO.items()}
+    origem = "padrao"
+    try:
+        if CONFIG_ARQUIVO.exists():
+            dados = json.loads(CONFIG_ARQUIVO.read_text(encoding="utf-8"))
+            if isinstance(dados, dict):
+                origem = "arquivo"
+                for secao, valores in dados.items():
+                    if secao.startswith("_") or secao not in cfg:
+                        continue
+                    if not isinstance(valores, dict):
+                        continue
+                    for chave, valor in valores.items():
+                        if chave.startswith("_") or chave not in cfg[secao]:
+                            continue
+                        # sub-dicionario (ex.: mouse.comandos): mescla
+                        # chave a chave, sem apagar as que faltarem.
+                        if isinstance(cfg[secao][chave], dict) \
+                                and isinstance(valor, dict):
+                            for k2, v2 in valor.items():
+                                if k2 in cfg[secao][chave] \
+                                        and isinstance(v2, bool):
+                                    cfg[secao][chave][k2] = v2
+                            continue
+                        try:
+                            lim = CONFIG_LIMITES.get((secao, chave))
+                            if lim is not None:
+                                valor = max(lim[0], min(lim[1], float(valor)))
+                                if isinstance(CONFIG_PADRAO[secao][chave], int):
+                                    valor = int(valor)
+                            cfg[secao][chave] = valor
+                        except Exception:
+                            pass
+    except Exception:
+        origem = "padrao (arquivo invalido)"
+        cfg = {s: dict(v) for s, v in CONFIG_PADRAO.items()}
+    alterados = [f"{s}.{c}={cfg[s][c]}" for s in cfg for c in cfg[s]
+                 if cfg[s][c] != CONFIG_PADRAO[s][c]]
+    return cfg, origem, alterados
+
+
+CONFIG, _CONFIG_ORIGEM, _CONFIG_ALT = carregar_config()
+
+
 def agora():
     return time.strftime("%H:%M:%S")
 
@@ -442,8 +605,14 @@ class Visao:
         # com o dialogo aberto. Faixa corrigida para o texto real.
         faixa = img[750:800, 600:850]
         bf, gf, rf = faixa[:, :, 0].astype(int), faixa[:, :, 1].astype(int), faixa[:, :, 2].astype(int)
-        out["pausado"] = bool(np.mean((rf > 150) & (gf > 110) & (bf < 90)) > 0.05
-                              and out["hp"] < 0.5)
+        # tela_pausa (07/12/2026 16:47): o texto "JOGO PAUSADO" existe
+        # tambem quando o mapa/inventario pausa o jogo COM OS ORBES
+        # CHEIOS (HP 97%) — a View abriu o mapa e pausou, mas o
+        # "pausado" com gate HP<0.5 nao viu. tela_pausa = texto
+        # dourado presente, sem gate de HP; serve para NAO confundir
+        # a tela de pausa/mapa com inventario aberto.
+        out["tela_pausa"] = bool(np.mean((rf > 150) & (gf > 110) & (bf < 90)) > 0.05)
+        out["pausado"] = bool(out["tela_pausa"] and out["hp"] < 0.5)
 
         # --- menu do jogo aberto (banner dourado "MENU DO JOGO") ---
         # Quando o menu esta aberto os orbes escurecem e a leitura de HP vai
@@ -497,16 +666,37 @@ class Visao:
             mask = cv2.resize(mask, (660, 310), interpolation=cv2.INTER_NEAREST)
         n, _lbl, stats, cent = cv2.connectedComponentsWithStats(mask, connectivity=8)
         melhor = None
+        # MULTI-INIMIGO (Joao, 07/12/2026 17:21): contar TODAS as barras
+        # validas perto (<= 250 px) e o centro do grupo — com varios
+        # inimigos a IA mira no meio do grupo e usa AoE (Y/RB), em vez
+        # de focar um so devagar. A pedra vermelha nao passa na validacao
+        # (ver validar_barra_inimigo), entao nao infla a contagem.
+        barras_perto = []
         for i in range(1, n):
             x, y, w, h, area = stats[i]
-            if 8 <= w <= 90 and 2 <= h <= 9 and 20 <= area <= 600:
-                cxp = (x + w / 2) * 2 + 60
-                cyp = (y + h / 2) * 2 + 80
-                d = math.hypot(cxp - CX, cyp - CY)
-                if melhor is None or d < melhor[2]:
-                    melhor = (cxp, cyp, d)
+            # BARRA DE VERDADE (Joao, 07/12/2026 16:31): a pedra vermelha
+            # do Vale dos Titas gerava "barra" com w 8-14, h 7-9, aspecto
+            # ~1 e preenchimento < 0,5 — validar_barra_inimigo exige
+            # formato de barra (comprida, fina, preenchida); pedra nao passa.
+            if not validar_barra_inimigo(w, h, area):
+                continue
+            cxp = (x + w / 2) * 2 + 60
+            cyp = (y + h / 2) * 2 + 80
+            d = math.hypot(cxp - CX, cyp - CY)
+            if d <= 250:
+                barras_perto.append((cxp, cyp, d))
+            if melhor is None or d < melhor[2]:
+                melhor = (cxp, cyp, d, w, h)
+        out["n_barras"] = len(barras_perto)
+        if barras_perto:
+            gx = sum(b[0] for b in barras_perto) / len(barras_perto)
+            gy = sum(b[1] for b in barras_perto) / len(barras_perto)
+            out["grupo_xy"] = (gx, gy)
+        else:
+            out["grupo_xy"] = None
         if melhor is not None:
-            barra = {"x": melhor[0], "y": melhor[1], "dist": melhor[2], "fonte": "barra"}
+            barra = {"x": melhor[0], "y": melhor[1], "dist": melhor[2], "fonte": "barra",
+                     "w": melhor[3], "h": melhor[4]}
 
         # --- inimigo por movimento (diferenca de frames no anel) ---
         mov = None
@@ -554,20 +744,26 @@ class Visao:
         out["inimigo_mov"] = mov is not None
 
         # --- chefe: barra de vida larga no topo (nome + HP do boss) ---
-        # O chefe (ex.: Maraketh Renascido) mostra uma barra vermelha
-        # larga e continua no topo central da tela. Detectar e o que
-        # liga o "modo chefe" da IA (frasco mais cedo, janela de
-        # ataque curta, afastamento longo apos rajada). Vermelho vivo
-        # (r>170) para nao confundir com o chao avermelhado do Vale.
+        # O chefe (ex.: Maraketh Renascido, Bruxa Cultista) mostra uma
+        # barra vermelha larga e continua no topo central da tela.
+        # Detectar e o que liga o "modo chefe" da IA (frasco mais cedo,
+        # janela de ataque curta, afastamento longo apos rajada).
+        # MEDIDO (07/12/2026 17:21, no print da morte): o vermelho vivo
+        # (r>170) NUNCA dispara — a barra do chefe e vermelho ESCURO
+        # (r~100-140, frac=0,0000) e o modo chefe nunca ligava (CHF nao
+        # nas 2 rodadas, mesmo com o chefe batendo). Relaxar a cor
+        # sozinho nao serve: a pedra vermelha do Vale no topo da tela
+        # dispara (frac=0,18 sem chefe). O que separa e o FORMATO: a
+        # barra e uma linha horizontal longa e fina — maior corrida
+        # horizontal 208 px com chefe vs 78/54/4 px sem chefe (medido
+        # em 4 prints). Limiar 150 px (ver max_corrida_horizontal).
         out["chefe"] = False
         try:
-            topo = img[50:115, 420:1020]
+            topo = img[35:115, 420:1020]
             bt, gt, rt = (topo[:, :, 0].astype(int), topo[:, :, 1].astype(int),
                           topo[:, :, 2].astype(int))
-            masc_chefe = (rt > 170) & (gt < 80) & (bt < 80)
-            frac_chefe = float(np.mean(masc_chefe))
-            largura_chefe = int(np.sum(np.any(masc_chefe, axis=0)))
-            out["chefe"] = bool(frac_chefe > 0.03 and largura_chefe > 250)
+            masc_chefe = (rt > 90) & (rt > gt + 30) & (rt > bt + 30)
+            out["chefe"] = bool(max_corrida_horizontal(masc_chefe) >= 150)
         except Exception:
             pass
         # Frame anomalo: sem mundo, sem inimigo e sem chefe nesse tick.
@@ -610,6 +806,60 @@ class Visao:
             pass
         if out["frame_anomalo"]:
             out["item_unico"] = None
+
+        # --- equipamentos: inventario aberto? item unico no inventario? ---
+        # EQUIPAR (Joao, 07/12/2026 16:35): depois de pegar um unico, a
+        # IA abre o inventario (View) e procura o item laranja na grade.
+        # inventario_aberto = painel escuro no centro (mundo escurecido
+        # pela tela de inventario). item_unico_inventario = celula laranja
+        # na grade (x 780-1400, y 130-760): centro + tamanho em celulas
+        # (celula ~52 px; origem estimada (800,150) — calibrar no print
+        # ao vivo). O tamanho em celulas diz o SLOT: 1x1 = amuleto/anel
+        # (NAO equipar — pode ser anel, e o Pecado Original e anel);
+        # 2x2 = elmo/botas/luvas; 2x3 = peito/escudo; 1x2 = cinto;
+        # 2x4 = arma 2M (NAO equipar — DPS nao verificavel sem OCR).
+        out["inventario_aberto"] = False
+        out["item_unico_inventario"] = None
+        try:
+            painel_inv = gray[200:750, 400:1100]
+            out["inventario_aberto"] = bool(
+                float(np.mean(painel_inv)) < 70
+                and not out.get("dialogo") and not out.get("menu_aberto")
+                and not out.get("tela_pausa"))
+            if out["inventario_aberto"]:
+                grade = img[130:760, 780:1400]
+                bg, gg, rg = (grade[:, :, 0].astype(int),
+                              grade[:, :, 1].astype(int),
+                              grade[:, :, 2].astype(int))
+                masc_laranja = ((rg > 170) & (gg > 80) & (gg < 175)
+                                & (bg < 90) & (rg > gg + 30))
+                ys, xs = np.where(masc_laranja)
+                if len(xs) >= 40:
+                    x0, x1 = int(xs.min()), int(xs.max())
+                    y0, y1 = int(ys.min()), int(ys.max())
+                    cols = max(1, round((x1 - x0 + 1) / 52))
+                    rows = max(1, round((y1 - y0 + 1) / 52))
+                    cxp = 780 + (x0 + x1) // 2
+                    cyp = 130 + (y0 + y1) // 2
+                    if (cols, rows) in ((1, 1),):
+                        grupo = "pequeno_1x1"  # amuleto ou anel
+                    elif (cols, rows) in ((2, 2),):
+                        grupo = "medio_2x2"  # elmo/botas/luvas
+                    elif (cols, rows) in ((2, 3), (3, 2)):
+                        grupo = "grande_2x3"  # peito/escudo
+                    elif (cols, rows) in ((1, 2), (2, 1)):
+                        grupo = "cinto_1x2"
+                    elif rows >= 4 or cols >= 3:
+                        grupo = "arma_2x4"
+                    else:
+                        grupo = "outro"
+                    out["item_unico_inventario"] = {
+                        "x": cxp, "y": cyp, "cols": cols, "rows": rows,
+                        "grupo": grupo,
+                        "col": max(0, (cxp - 800) // 52),
+                        "row": max(0, (cyp - 150) // 52)}
+        except Exception:
+            pass
 
         # --- equipamentos: requisito em vermelho no tooltip ---
         # No tooltip, requisito (nivel/FOR/DES) em vermelho = nao cumpre.
@@ -732,7 +982,9 @@ class Overlay:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.geometry("470x312+8+8")
+        self.root.geometry("600x310+8+8")  # 600 px: a linha Sensores
+        # (~70 caracteres) era cortada na borda direita com 470 px
+        # (visto nos prints da rodada 17:12 — "HP BAIXO | MI...").
         self.root.configure(bg="#101010")
         self.vars = {}
         # 4 BARRAS DE ACAO (Joao, 07/12/2026): B1 so EXPLORAR, B4 ATACAR
@@ -744,8 +996,16 @@ class Overlay:
             ("titulo", "IA VISUAL — PoE 2  •  Darkmaister", "#ffb347", 13),
             ("hp", "HP: --%", "#ff6b6b", 12),
             ("mana", "Mana: --%", "#6bb8ff", 12),
-            ("inimigo", "Inimigo: --", "#ffd93d", 12),
+            # Linha "Inimigo: SIM/NAO" DESATIVADA (Joao, 07/12/2026 16:26):
+            # a barra de inimigo saia do overlay porque ficava piscando e
+            # marcando SIM sem inimigo visivel. A deteccao INTERNA continua
+            # ativa e inalterada: so ataca com inimigo confirmado.
+            # SENSORES (Joao, 07/12/2026 16:56): uma linha compacta com
+            # todos os sensores (inimigo, rajada, parede, item, HP/mana,
+            # chefe) — o inimigo volta a aparecer, agora dentro da linha
+            # de sensores e com a validacao de barra corrigida.
             ("acao", "Ação: --", "#7dff8a", 12),
+            ("sensores", "Sensores: --", "#e0e0e0", 10),
             ("barra1", "B1 Explorar: —", "#7dff8a", 11),
             ("barra2", "B2 Desviar/Canto/Reavaliar: —", "#ffd93d", 11),
             ("barra3", "B3 Item único/Frasco/Recuperar: —", "#6bb8ff", 11),
@@ -779,23 +1039,15 @@ class Overlay:
         try:
             self.vars["hp"].set(f"HP: {d['hp']*100:5.1f}%   {'!'*3 if d['hp'] < 0.30 else ''}")
             self.vars["mana"].set(f"Mana: {d['mana']*100:5.1f}%")
-            ini = d.get("inimigo")
-            if ini:
-                direcao = ""
-                dx, dy = ini["x"] - CX, ini["y"] - CY
-                if abs(dx) > 40:
-                    direcao += "L" if dx > 0 else "O"
-                if abs(dy) > 40:
-                    direcao += "S" if dy > 0 else "N"
-                self.vars["inimigo"].set(
-                    f"Inimigo: SIM  {ini['dist']:.0f}px {direcao or 'perto'}  ({ini['fonte']})")
-            else:
-                self.vars["inimigo"].set("Inimigo: não")
+            # Linha "Inimigo" desativada do overlay (Joao, 07/12/2026):
+            # d['inimigo'] continua sendo usado internamente para decidir
+            # ataques/defesa, so nao e mais exibido na tela.
             self.vars["acao"].set(f"Ação: {d['acao']}")
             # --- EXPLORAR como opcao ativa (Joao, 07/12/2026 14:23): em
             # EXPLORAR a B1 mostra que ele so anda e nao ataca nada.
             if d.get("estado_acao") == "EXPLORAR":
                 self.barras["b1"] = "EXPLORAR — só anda (sem ataques)"
+                self.vars["sensores"].set(f"Sensores: {d.get('sensores', '--')}")
                 self.vars["barra1"].set("▶ B1 Explorar: "
                                         "EXPLORAR — só anda (sem ataques)")
                 self.vars["barra2"].set("   B2 Desviar/Canto/Reavaliar: "
@@ -817,11 +1069,11 @@ class Overlay:
             # a B1 juntava explorar+atacar e ficava com "▶" toda hora.
             a = str(d['acao']).upper()
             grupo = None
-            if any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO")):
+            if any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO", "EQUIPAR")):
                 grupo = "b3"
             elif any(k in a for k in ("DESVIAR", "SAIR DO CANTO", "REAVALIAR", "RECUO", "FUGIR", "TRAVADO", "VOLTA 180", "DESVIO", "CHEFE", "RAJADA", "AFASTAR", "RESPIRAR")):
                 grupo = "b2"
-            elif any(k in a for k in ("APROXIMAR", "ATACAR", "COMBO", "PERSEGUIR", "IR ATE")):
+            elif any(k in a for k in ("APROXIMAR", "ATACAR", "COMBO", "PERSEGUIR", "IR ATE", "REVIDAR")):
                 grupo = "b4"
             elif any(k in a for k in ("EXPLORAR", "ANDAR")):
                 grupo = "b1"
@@ -832,6 +1084,7 @@ class Overlay:
             for k in ("b1", "b2", "b3", "b4"):
                 marca = "▶ " if grupo == k else "   "
                 self.vars["barra" + k[1]].set(f"{marca}{rotulos[k]}: {self.barras[k]}")
+            self.vars["sensores"].set(f"Sensores: {d.get('sensores', '--')}")
             self.vars["sabedoria"].set(f"Sabedoria: {d.get('sabedoria', '--')}")
             self.vars["tempo"].set(
                 f"Decisão: {d['ms']:.0f} ms  (média {d['ms_media']:.0f} ms | p95 {d['ms_p95']:.0f})")
@@ -878,6 +1131,12 @@ class Movimentacao:
         # --- aprendizado (persistido) ---
         self.travadas_setor = [0] * self.SETORES
         self.travada_setor_ate = [0.0] * self.SETORES
+        # MEMORIA DE MAPA (Joao, 07/12/2026 16:57): total de travadas
+        # por setor (nunca zera) + quantas vezes cada setor ja foi
+        # punido — a punicao escala com a reincidencia (ver
+        # registrar_travada). Persiste entre rodadas no JSON.
+        self.travadas_total_setor = [0] * self.SETORES
+        self.punicoes_setor = {}
         self.ult_desvio_falhou = 0.0
         self.lado_desvio = 1
         self.ult_salto = 0.0
@@ -885,6 +1144,9 @@ class Movimentacao:
         self.salto_pendente = False
         self.salto_bloqueado_ate = 0.0
         self.recuo_bloqueado = False
+        # Salto de fuga de canto (Joao, 07/12/2026 16:31): na 2a/3a
+        # travada seguida o desvio escalado sai com salto LB.
+        self.salto_fuga_pendente = False
         # --- fuga de canto (regra do Joao, 07/12/2026) ---
         self.travadas_seguidas = 0
         self.ult_travada = 0.0
@@ -893,6 +1155,10 @@ class Movimentacao:
         self.n_desvios = 0
         self.n_saltos = 0
         self.n_recuos = 0
+        # MAPA (Joao, 07/12/2026 16:57): direcao mais aberta lida na
+        # tela (abertura, 4 diagonais) — o explorar usa quando todos
+        # os jitters caem em setor punido. Atualizado a cada tick.
+        self.rumo_abertura = None
         self.carregar()
 
     # -- persistencia --
@@ -901,6 +1167,10 @@ class Movimentacao:
             if MOVIMENTO_ARQ.exists():
                 d = json.loads(MOVIMENTO_ARQ.read_text(encoding="utf-8"))
                 self.travadas_setor = d.get("travadas_setor", self.travadas_setor)
+                self.travadas_total_setor = d.get("travadas_total_setor",
+                                                  self.travadas_total_setor)
+                self.punicoes_setor = {int(k): int(v) for k, v in
+                                       d.get("punicoes_setor", {}).items()}
                 self.lado_desvio = d.get("lado_desvio", 1)
                 self.n_desvios = d.get("n_desvios", 0)
                 self.n_saltos = d.get("n_saltos", 0)
@@ -913,6 +1183,8 @@ class Movimentacao:
             MOVIMENTO_ARQ.parent.mkdir(parents=True, exist_ok=True)
             MOVIMENTO_ARQ.write_text(json.dumps({
                 "travadas_setor": self.travadas_setor,
+                "travadas_total_setor": self.travadas_total_setor,
+                "punicoes_setor": self.punicoes_setor,
                 "lado_desvio": self.lado_desvio,
                 "n_desvios": self.n_desvios,
                 "n_saltos": self.n_saltos,
@@ -935,7 +1207,7 @@ class Movimentacao:
                 gx, gy = self.rumo_fuga
             else:
                 gx, gy = self.rumo_base
-            for _ in range(5):  # tenta 5 jitters ate achar setor nao punido
+            for _ in range(8):  # tenta 8 jitters ate achar setor nao punido
                 jx = gx + self.rand.randint(-1200, 1200)
                 jy = gy + self.rand.randint(-1200, 1200)
                 if self.rand.random() < 0.10:
@@ -947,6 +1219,16 @@ class Movimentacao:
                 if agora_t < self.travada_setor_ate[setor]:
                     continue  # setor punido por travada recente — tenta outro
                 break
+            else:
+                # todos os jitters cairam em setor punido: prefere a
+                # direcao mais aberta lida na tela (abertura, 4
+                # diagonais — caminho livre rumo a Keth); sem ela,
+                # forca o rumo OPOSTO ao rumo base (180°) em vez de
+                # insistir na parede.
+                if self.rumo_abertura is not None:
+                    jx, jy = self.rumo_abertura
+                else:
+                    jx, jy = -gx, -gy
             self.jitter = (jx, jy)
             mag = 18000 + self.rand.randint(0, 2000)
             self.dir_atual = (int(jx * mag / 20000), int(jy * mag / 20000))
@@ -977,11 +1259,21 @@ class Movimentacao:
     # -- desviar de parede: REGRA DO JOAO (fuga de canto, 07/12/2026) --
     # Travou >2 s -> desvia 90°; travou de novo logo depois -> volta pelo
     # caminho que veio (180°); travou de novo -> tenta outra direcao (rumo
-    # girado 135° por 20 s). Nunca empurrar a mesma parede. Antes so
+    # girado 135° por 60 s). Nunca empurrar a mesma parede. Antes so
     # desviava 90° e voltava para o mesmo rumo — o personagem ficava
     # batendo no vagao da Caravana em loop por minutos.
     def desviar(self, agora_t, dir_atual=None):
-        if agora_t - self.ult_travada > 10.0:
+        # FUGA DE CANTO CORRIGIDA (Joao, 07/12/2026 16:31 — 10 travadas
+        # na rodada 16:22 com desvio de 90° repetido): o contador de
+        # travadas seguidas zerava apos 10 s sem travar, mas as travadas
+        # vinham a cada 11-46 s — sempre caia no 1o desvio (90°) e nunca
+        # escalava para 180°/135°. E o desvio de 90° NAO fixava o rumo
+        # desviado: ao fim dos 4 s o explorar voltava ao rumo base OSO,
+        # direto na mesma parede. Agora: janela (config
+        # movimento.janela_travadas_s) para contar travadas seguidas;
+        # TODO desvio fixa o rumo desviado (rumo_fuga)
+        # por 10-20 s; 2a/3a travada sai com salto LB (Salto Impactante).
+        if agora_t - self.ult_travada > CONFIG["movimento"]["janela_travadas_s"]:
             self.travadas_seguidas = 0
         self.ult_travada = agora_t
         self.travadas_seguidas += 1
@@ -994,20 +1286,30 @@ class Movimentacao:
             self.lado_desvio = -lado
             dur = 4.0
             rotulo = "desvio 90°"
+            self.rumo_fuga = direcao
+            self.rumo_fuga_ate = agora_t + 12.0
         elif self.travadas_seguidas == 2:
             dx, dy = dir_atual or (gx, gy)
             direcao = (-dx, -dy)
             dur = 3.0
-            rotulo = "volta 180° (caminho de volta)"
+            rotulo = "volta 180° (caminho de volta) + salto LB"
+            self.rumo_fuga = direcao
+            self.rumo_fuga_ate = agora_t + 10.0
+            self.salto_fuga_pendente = True
         else:
             ang = math.atan2(gy, gx) + math.radians(135)
             mag = math.hypot(gx, gy) or 20000
             self.rumo_fuga = (int(math.cos(ang) * mag),
                               int(math.sin(ang) * mag))
-            self.rumo_fuga_ate = agora_t + 20.0
+            # 60 s (era 20 s — 07/12/2026 16:47: com 20 s o rumo de
+            # fuga expirava e o rumo base OSO o devolvia ao mesmo
+            # bolso de pedras; 7 travadas na rodada 16:42). Valor da
+            # config: movimento.fuga_3a_s.
+            self.rumo_fuga_ate = agora_t + CONFIG["movimento"]["fuga_3a_s"]
             direcao = self.rumo_fuga
             dur = 4.0
-            rotulo = "nova direcao (rumo girado 135° por 20 s)"
+            rotulo = "nova direcao (rumo girado 135° por 60 s) + salto LB"
+            self.salto_fuga_pendente = True
             self.travadas_seguidas = 0
         self.n_desvios += 1
         self.dir_atual = direcao
@@ -1019,10 +1321,22 @@ class Movimentacao:
     def registrar_travada(self, direcao, agora_t):
         setor = self._setor(*direcao)
         self.travadas_setor[setor] += 1
+        # MEMORIA DE MAPA (Joao, 07/12/2026 16:57): setores onde travou
+        # sao memorizados ENTRE rodadas (travadas_total_setor nunca
+        # zera, fica no arquivo de movimento). Cada nova punicao no
+        # mesmo setor dura mais: base (config setor_punido_s) x
+        # (1 + punicoes anteriores no setor), ate 300 s — o bolso de
+        # pedras do Vale dos Titas nao e esquecido na proxima rodada.
         if self.travadas_setor[setor] >= 2:
-            # setor punido por 30 s na exploracao
-            self.travada_setor_ate[setor] = agora_t + 30.0
+            self.punicoes_setor[setor] = self.punicoes_setor.get(setor, 0) + 1
+            dur = min(300.0, CONFIG["movimento"]["setor_punido_s"]
+                      * self.punicoes_setor[setor])
+            self.travada_setor_ate[setor] = agora_t + dur
             self.travadas_setor[setor] = 0
+            self.travadas_total_setor[setor] += 1
+            log(f"MAPA: setor {setor} punido por {dur:.0f} s "
+                f"(punicao #{self.punicoes_setor[setor]} no setor, "
+                f"total {self.travadas_total_setor[setor]} travadas)")
         self.salvar()
 
     # -- recuar de rajada: para tras + escudo; se o recuo foi bloqueado
@@ -1205,6 +1519,93 @@ class DialogoNPC:
         return None
 
 
+# ------------------------------------------------------------ mouse virtual
+class MouseVirtual:
+    """MOUSE VIRTUAL (Joao, 07/12/2026 16:59): alem do controle ViGEm,
+    um mouse de verdade (pynput) com movimento humano em curva — mesmo
+    principio do mouse-virtual.py do projeto (curva com easing, sem
+    teletransporte do cursor). SO para menus e inventario: nunca move
+    o personagem no mundo (isso e so o controle analogico). Cada
+    comando pode ser ligado/desligado na config (mouse.comandos).
+    Mover o mouse troca o modo de entrada do jogo para teclado/mouse;
+    o proximo input do controle volta para o modo Controle — por isso
+    o mouse so e usado com o inventario/menu aberto, nunca em luta."""
+
+    def __init__(self, cfg):
+        m = (cfg or {}).get("mouse", {}) if isinstance(cfg, dict) else {}
+        self.cfg_mouse = m if isinstance(m, dict) else {}
+        self.comandos = self.cfg_mouse.get("comandos", {}) or {}
+        self.mover_ms = int(self.cfg_mouse.get("mover_ms", 400) or 400)
+        self.ativo = False
+        self.mouse = None
+        try:
+            if self.cfg_mouse.get("ativado", True):
+                from pynput.mouse import Controller as MC, Button as MB
+                self.mouse = MC()
+                self.Button = MB
+                self.ativo = True
+        except Exception:
+            self.ativo = False
+
+    def _permitido(self, cmd):
+        return bool(self.ativo and self.comandos.get(cmd, False))
+
+    def mover(self, x, y):
+        """Move o cursor em curva suave ate (x, y). Devolve True/False."""
+        if not self._permitido("mover"):
+            return False
+        try:
+            x = max(0, min(1440, int(x)))
+            y = max(0, min(900, int(y)))
+            x0, y0 = self.mouse.position
+            passos = max(1, int(self.mover_ms / 1000.0 * 60))
+            for i in range(passos + 1):
+                t = i / passos
+                # easing suave no inicio e no fim (mesma ideia do
+                # mover_com_aceleracao do mouse-virtual.py)
+                p = (math.sin((t - 0.5) * math.pi) + 1) / 2
+                self.mouse.position = (int(x0 + (x - x0) * p),
+                                       int(y0 + (y - y0) * p))
+                time.sleep(1 / 60)
+            self.mouse.position = (x, y)
+            return True
+        except Exception:
+            return False
+
+    def clicar(self, botao="esquerdo"):
+        cmd = "botao_direito" if botao == "direito" else "clicar"
+        if not self._permitido(cmd):
+            return False
+        try:
+            b = self.Button.right if botao == "direito" else self.Button.left
+            self.mouse.click(b)
+            return True
+        except Exception:
+            return False
+
+    def duplo_clique(self):
+        if not self._permitido("duplo_clique"):
+            return False
+        try:
+            self.mouse.click(self.Button.left, 2)
+            return True
+        except Exception:
+            return False
+
+    def botao_direito(self):
+        """Clique direito — no inventario do PoE 2, equipa o item."""
+        return self.clicar("direito")
+
+    def rolar(self, linhas=3):
+        if not self._permitido("rolar"):
+            return False
+        try:
+            self.mouse.scroll(0, int(linhas))
+            return True
+        except Exception:
+            return False
+
+
 # ---------------------------------------------------------------- equipamento
 class Equipamento:
     """Leitura de equipamentos e talentos (sem OCR — por cor e layout).
@@ -1229,7 +1630,41 @@ class Equipamento:
         custa ouro para respeitar. Quando ha ponto disponivel, avisa no
         status/log com a recomendacao (nos de Forca, Esmagamento Brutal,
         Metal Robusto, Implacavel, Esmagador de Cranios, Dividir a Terra).
+    EQUIPAR (Joao, 07/12/2026 16:35): equipamento MELHOR tem que
+    equipar. Sem OCR a IA nao le o nome nem os numeros do item — a
+    comparacao e por TIER (unico > raro > magico > normal) + GRUPO de
+    tamanho na grade do inventario (2x2 = elmo/botas/luvas, 2x3 =
+    peito/escudo, 1x2 = cinto) + requisito em vermelho. NUNCA equipa:
+    anel (1x1 pode ser anel — Pecado Original e anel, e o 2o slot e
+    decisao do Joao), arma 2M (DPS nao verificavel sem OCR) e item com
+    requisito em vermelho. So 1 tentativa por rodada, so sem inimigo
+    e com HP >= 70%; aborta em qualquer duvida e registra no log.
     """
+
+    # tiers de item (por cor do nome): unico > raro > magico > normal
+    TIERS = {"unico": 4, "raro": 3, "magico": 2, "normal": 1}
+    # grupos de tamanho que PODEM equipar (ver Visao.item_unico_inventario)
+    GRUPOS_EQUIPAVEIS = ("medio_2x2", "grande_2x3", "cinto_1x2")
+
+    @staticmethod
+    def comparar(candidato_tier, equipado_tier, grupo, requisito_vermelho):
+        """Comparacao pura (testavel): devolve (equipar, motivo)."""
+        if requisito_vermelho:
+            return (False, "requisito em vermelho — nao cumpre")
+        if grupo == "pequeno_1x1":
+            return (False, "1x1 = amuleto ou anel — anel protegido "
+                           "(Pecado Original), nao equipar as cegas")
+        if grupo == "arma_2x4":
+            return (False, "arma 2M — DPS nao verificavel sem OCR, "
+                           "guardar no inventario (Joao decide)")
+        if grupo not in Equipamento.GRUPOS_EQUIPAVEIS:
+            return (False, f"grupo {grupo} — slot nao identificado, "
+                           "nao equipar as cegas")
+        if candidato_tier <= equipado_tier:
+            return (False, f"tier {candidato_tier} <= equipado "
+                           f"{equipado_tier} — nao e melhor")
+        return (True, f"unico (tier {candidato_tier}) > equipado "
+                      f"(tier {equipado_tier}) no grupo {grupo}")
 
     def __init__(self, sabedoria):
         self.sabedoria = sabedoria or {}
@@ -1244,8 +1679,31 @@ class Equipamento:
         # sem pegar no mesmo lugar, ignora o ponto por 30 s (evita ficar
         # apertando A num falso positivo ou num item inalcançavel).
         self.tentativas_pegar = 0
-        self.alvo_pegar = None  # celula (x//60, y//60) do item atual
+        self.alvo_pegar = None  # celula (x//120, y//120) do item atual
         self.unico_ignorado = None  # (x, y, ate)
+        # CONFIRMACAO DE PICKUP (07/12/2026 16:47): o A sozinho nao
+        # prova que o item foi pego — a gema ficou no chao e o A foi
+        # apertado 4x ("tentativa 1/3" sempre, a celula 60 px mudava
+        # a cada tick e o contador zerava). So marca unico_para_equipar
+        # quando o item SOME da visao por 2 s apos um A.
+        self.aguardando_pickup = None  # (x, y, tempo do A)
+        # EQUIPAR (Joao, 07/12/2026 16:35): maquina de estados para
+        # equipar um unico melhor que acabou de ser pego.
+        self.unico_para_equipar = False  # setado quando pega um unico
+        self.equipar_tentado = False  # max N tentativas por rodada (config)
+        self.equipar_abortos = 0  # abortos contam como tentativa (config)
+        self.equipar_tentou_teclado = False  # ja tentou abrir com a tecla I
+        self.equipar_via_mouse = False  # inventario aberto com I (modo mouse)
+        self.equipar_mouse_falhou = False  # mouse falhou -> cai para o A
+        self.equipar_teclado_passo = None  # sub-passo de abrir_teclado
+        self.equipar_alvo_xy = None  # (x, y) do item na grade (1440x900)
+        self.equipar_estado = None  # abrir|confirmar|abrir_teclado|navegar|verificar|equipar|fechar
+        self.equipar_desde = 0.0
+        self.equipar_alvo = None  # (col, row, grupo) do item na grade
+        self.equipar_passos = []  # fila de D-pad para chegar na celula
+        self.equipar_tentativas_abrir = 0
+        self.n_equipar_tentativas = 0
+        self.equipar_pendente = ""  # motivo registrado no status/resumo
         self.recomendacao = "; ".join(
             self.leitura.get("talentos_prioridade", [])) or "nos de Forca"
 
@@ -1266,6 +1724,19 @@ class Equipamento:
         if ini is not None and ini.get("fonte") == "barra":
             return None
         situacao, detalhe = self.avaliar_item(v)
+        # --- confirmacao de pickup: item sumiu por 2 s apos um A? ---
+        if self.aguardando_pickup is not None:
+            ax, ay, at = self.aguardando_pickup
+            sumiu = (situacao != "UNICO"
+                     or abs(detalhe["x"] - ax) > 120
+                     or abs(detalhe["y"] - ay) > 120)
+            if sumiu and (agora_t - at) > 2.0:
+                self.aguardando_pickup = None
+                self.unico_para_equipar = True
+                log("ITEM UNICO: sumiu apos o A — pickup confirmado, "
+                    "equipar quando seguro")
+            elif not sumiu and (agora_t - at) > 2.0:
+                self.aguardando_pickup = None
         if situacao == "UNICO":
             # exige 2a confirmacao no mesmo lugar (< 40 px, < 2 s): o
             # telhado dourado da caravana parecia um unico em 11:37
@@ -1290,7 +1761,10 @@ class Equipamento:
                     self.unico_ignorado = None
             if dist <= 120 and (agora_t - self.ult_pegar) > 3.0:
                 self.ult_pegar = agora_t
-                cel = (detalhe["x"] // 60, detalhe["y"] // 60)
+                # celula de 120 px (antes 60 px): a posicao do item na
+                # tela se move com a camera e a celula mudava a cada
+                # tick, zerando o contador — "tentativa 1/3" para sempre.
+                cel = (detalhe["x"] // 120, detalhe["y"] // 120)
                 if self.alvo_pegar == cel:
                     self.tentativas_pegar += 1
                 else:
@@ -1305,6 +1779,10 @@ class Equipamento:
                     return None
                 log(f"ITEM UNICO no chao — pegando com A "
                     f"(tentativa {self.tentativas_pegar}/3)")
+                # EQUIPAR: nao marca como pego aqui — o A sozinho nao
+                # prova nada; a confirmacao vem quando o item sumir
+                # (aguardando_pickup, 2 s sem ver o item no lugar).
+                self.aguardando_pickup = (detalhe["x"], detalhe["y"], agora_t)
                 return ("ITEM ÚNICO — pegando",
                         (0, 0, 0, 0, A, 0, 0), 300)
             lx, ly, rx, ry, _ = mov.aproximar(
@@ -1317,6 +1795,231 @@ class Equipamento:
                 log("EQUIPAMENTO: requisito em vermelho — nao equipa")
             return None
         return None
+
+    def equipar_passo(self, v, agora_t, mov, ini, ia=None):
+        """Maquina de estados EQUIPAR (unico melhor -> equipar).
+
+        So roda quando: um unico foi pego nesta rodada, sem tentativa
+        ainda, sem inimigo de verdade por perto, HP >= 70%, sem chefe.
+        Passos: abrir (View segurado) -> confirmar (inventario aberto
+        na visao) -> navegar (D-pad ate a celula laranja) -> verificar
+        (comparar() + requisito) -> equipar (A ou botao direito do
+        mouse) -> fechar (B).
+        ABRIR (Joao, 07/12/2026 16:59): se a View abrir o MAPA (tela
+        pausa) em vez do inventario, tenta de novo com a tecla I do
+        teclado (confirmado no config do jogo: open_inventory_panel)
+        — o inventario abre em modo mouse, e o equipar usa o MOUSE
+        VIRTUAL (botao direito no item) em vez do A do controle.
+        Qualquer duvida aborta com B e registra o motivo — nunca equipa
+        as cegas. Devolve (rotulo, estado, dur) ou None.
+        """
+        if not self.unico_para_equipar or self.equipar_tentado:
+            return None
+        if ini is not None and ini.get("fonte") == "barra":
+            return None  # inimigo por perto — equipar depois
+        if v.get("chefe"):
+            return None
+        hp_min_eq = (ia.cfg["equipar"]["hp_min_equipar"]
+                     if ia is not None else 0.70)
+        if v.get("hp", 1.0) < hp_min_eq:
+            return None
+        if v.get("hp", 1.0) <= 0.02:
+            return None
+        # DIALOGO/INSTANCIA no meio do equipar (visto 07/12/2026
+        # 16:42:32): aborta a maquina — nao navegar numa tela que
+        # nao e o inventario.
+        if self.equipar_estado is not None and (
+                v.get("dialogo") or v.get("instancia")):
+            return self._equipar_abortar(
+                agora_t, "dialogo/instancia abriu no meio — equipar depois", ia=ia)
+        estado = self.equipar_estado
+        if estado is None:
+            self.equipar_estado = "abrir"
+            self.equipar_desde = agora_t
+            self.equipar_tentativas_abrir = 0
+            self.equipar_tentou_teclado = False
+            self.equipar_via_mouse = False
+            self.equipar_mouse_falhou = False
+            self.equipar_teclado_passo = None
+            self.equipar_alvo_xy = None
+            log("EQUIPAR: unico pego — abrindo inventario (View)")
+            return ("EQUIPAR abrir inventario",
+                    (0, 0, 0, 0, VIEW, 0, 0), 700)
+        if agora_t - self.equipar_desde > 25.0:
+            return self._equipar_abortar(agora_t, "timeout na maquina de equipar", ia=ia)
+        if estado == "abrir":
+            # View solto: o inventario deve estar aberto agora
+            self.equipar_estado = "confirmar"
+            self.equipar_desde = agora_t
+            return ("EQUIPAR confirmar inventario",
+                    (0, 0, 0, 0, 0, 0, 0), 400)
+        if estado == "abrir_teclado":
+            # Passo 1: B ja fechou o mapa (acao do tick anterior).
+            # Passo 2: tecla I abre o inventario de verdade (modo
+            # mouse). O teclado e pynput (self.teclado da IA).
+            if self.equipar_teclado_passo is None:
+                self.equipar_teclado_passo = "i"
+                return ("EQUIPAR abrir com tecla I",
+                        (0, 0, 0, 0, 0, 0, 0), 100)
+            try:
+                if ia is not None and getattr(ia, "teclado", None) is not None:
+                    ia.teclado.press("i")
+                    ia.teclado.release("i")
+            except Exception:
+                pass
+            self.equipar_via_mouse = True
+            self.equipar_estado = "confirmar"
+            self.equipar_desde = agora_t
+            log("EQUIPAR: tecla I pressionada — confirmando inventario")
+            return ("EQUIPAR confirmar inventario (tecla I)",
+                    (0, 0, 0, 0, 0, 0, 0), 400)
+        if estado == "confirmar":
+            # VIEW ABRIU MAPA, NAO INVENTARIO (07/12/2026 16:42:39,
+            # print provou: "JOGO PAUSADO" + mapa aberto, HP 97%):
+            # o botao de inventario do gamepad nao esta confirmado.
+            # MOUSE/TECLADO (Joao, 07/12/2026 16:59): tenta 1x abrir
+            # com a tecla I (open_inventory_panel=73, confirmado no
+            # config do jogo) — o inventario abre em modo mouse e o
+            # equipar usa o mouse virtual. Se ja tentou, aborta.
+            if v.get("tela_pausa"):
+                if not self.equipar_tentou_teclado and ia is not None \
+                        and getattr(ia, "tecla_ok", False):
+                    self.equipar_tentou_teclado = True
+                    self.equipar_estado = "abrir_teclado"
+                    self.equipar_desde = agora_t
+                    self.equipar_teclado_passo = None
+                    log("EQUIPAR: View abriu mapa — tentando abrir "
+                        "inventario com a tecla I (mouse virtual)")
+                    return ("EQUIPAR fechar mapa (B)",
+                            (0, 0, 0, 0, B, 0, 0), 300)
+                return self._equipar_abortar(
+                    agora_t, "View abriu mapa/pausa (JOGO PAUSADO) — "
+                             "botao de inventario nao confirmado", ia=ia)
+            if not v.get("inventario_aberto"):
+                self.equipar_tentativas_abrir += 1
+                if self.equipar_tentativas_abrir >= 2:
+                    return self._equipar_abortar(
+                        agora_t, "inventario nao abriu (2 tentativas)", ia=ia)
+                self.equipar_estado = "abrir"
+                self.equipar_desde = agora_t
+                log("EQUIPAR: inventario nao abriu — tentando View de novo")
+                return ("EQUIPAR abrir inventario",
+                        (0, 0, 0, 0, VIEW, 0, 0), 700)
+            cel = v.get("item_unico_inventario")
+            if cel is None:
+                return self._equipar_abortar(
+                    agora_t, "inventario aberto, mas item unico nao achado "
+                             "na grade — nao equipar as cegas", ia=ia)
+            self.equipar_alvo = (cel["col"], cel["row"], cel["grupo"])
+            self.equipar_alvo_xy = (cel["x"], cel["y"])
+            # vai para a origem (canto superior esquerdo) e depois ate
+            # a celula: 4x cima + 4x esquerda, depois col x direita e
+            # row x baixo (pulsos de 150 ms, um por decidir()).
+            self.equipar_passos = ([DPAD_CIMA] * 4 + [DPAD_ESQ] * 4
+                                   + [DPAD_DIR] * cel["col"]
+                                   + [DPAD_BAIXO] * cel["row"])
+            self.equipar_estado = "navegar"
+            self.equipar_desde = agora_t
+            log(f"EQUIPAR: item unico na grade col={cel['col']} "
+                f"row={cel['row']} grupo={cel['grupo']}")
+            return ("EQUIPAR indo ate o item",
+                    (0, 0, 0, 0, 0, 0, 0), 200)
+        if estado == "navegar":
+            if self.equipar_passos:
+                botao = self.equipar_passos.pop(0)
+                return ("EQUIPAR indo ate o item",
+                        (0, 0, 0, 0, botao, 0, 0), 150)
+            self.equipar_estado = "verificar"
+            self.equipar_desde = agora_t
+            return ("EQUIPAR verificar item",
+                    (0, 0, 0, 0, 0, 0, 0), 400)
+        if estado == "verificar":
+            cel = v.get("item_unico_inventario")
+            _col, _row, grupo = self.equipar_alvo
+            if cel is not None:
+                grupo = cel["grupo"]
+            equipar, motivo = self.comparar(
+                self.TIERS["unico"], 0, grupo, bool(v.get("requisito_vermelho")))
+            if not equipar:
+                return self._equipar_abortar(agora_t, motivo, ia=ia)
+            log(f"EQUIPAR: comparacao OK — {motivo}")
+            self.equipar_estado = "equipar"
+            self.equipar_desde = agora_t
+            # MOUSE VIRTUAL: inventario aberto com a tecla I — o equipar
+            # usa o botao direito do mouse no proximo passo; NAO aperta
+            # o A aqui (o A do controle trocaria o modo de entrada).
+            if self.equipar_via_mouse and ia is not None \
+                    and getattr(ia, "mouse", None) is not None \
+                    and ia.mouse.ativo:
+                return ("EQUIPAR equipando (mouse)",
+                        (0, 0, 0, 0, 0, 0, 0), 400)
+            return ("EQUIPAR equipando (A)",
+                    (0, 0, 0, 0, A, 0, 0), 300)
+        if estado == "equipar":
+            # MOUSE VIRTUAL: mover ate a celula e botao direito (o PoE 2
+            # equipa com clique direito no inventario). Se o mouse
+            # falhar, cai para o A do controle (1x) e depois fecha.
+            if self.equipar_via_mouse and not self.equipar_mouse_falhou:
+                ok = False
+                if ia is not None and getattr(ia, "mouse", None) is not None \
+                        and ia.mouse.ativo and self.equipar_alvo_xy is not None:
+                    _mx, _my = self.equipar_alvo_xy
+                    if ia.mouse.mover(_mx, _my) and ia.mouse.botao_direito():
+                        ok = True
+                        log("EQUIPAR: botao direito no item (mouse virtual) "
+                            f"em ({_mx}, {_my})")
+                if ok:
+                    self.n_equipar_tentativas += 1
+                    self.equipar_estado = "fechar"
+                    self.equipar_desde = agora_t
+                    return ("EQUIPAR fechar inventario",
+                            (0, 0, 0, 0, B, 0, 0), 300)
+                self.equipar_mouse_falhou = True
+                log("EQUIPAR: mouse falhou — usando A do controle")
+                return ("EQUIPAR equipando (A)",
+                        (0, 0, 0, 0, A, 0, 0), 300)
+            self.n_equipar_tentativas += 1
+            self.equipar_estado = "fechar"
+            self.equipar_desde = agora_t
+            log("EQUIPAR: A pressionado no item — fechando inventario "
+                "para confirmar no print depois")
+            return ("EQUIPAR fechar inventario",
+                    (0, 0, 0, 0, B, 0, 0), 300)
+        if estado == "fechar":
+            self.unico_para_equipar = False
+            self.equipar_estado = None
+            self.equipar_pendente = ("equipado (tentativa feita — "
+                                     "confirmar no print antes/depois)")
+            log("EQUIPAR: tentativa feita — ver print-equipar-*.jpg "
+                "para confirmar se equipou")
+            self._equipar_contar_tentativa(ia)
+            return ("EQUIPAR feito — verificar print",
+                    (0, 0, 0, 0, 0, 0, 0), 200)
+        return self._equipar_abortar(agora_t, f"estado desconhecido {estado}", ia=ia)
+
+    def _equipar_max_tentativas(self, ia):
+        try:
+            return int(ia.cfg["equipar"]["tentativas_por_rodada"])
+        except Exception:
+            return 1
+
+    def _equipar_contar_tentativa(self, ia):
+        """Conta 1 tentativa; bloqueia novas quando chega ao maximo
+        da config (equipar.tentativas_por_rodada)."""
+        total = self.n_equipar_tentativas + self.equipar_abortos
+        if total >= self._equipar_max_tentativas(ia):
+            self.equipar_tentado = True
+
+    def _equipar_abortar(self, agora_t, motivo, ia=None):
+        """Aborta a maquina de equipar com seguranca (fecha com B)."""
+        self.equipar_abortos += 1
+        self.unico_para_equipar = False
+        self.equipar_estado = None
+        self.equipar_pendente = f"nao equipado: {motivo}"
+        log(f"EQUIPAR abortado: {motivo}")
+        self._equipar_contar_tentativa(ia)
+        return ("EQUIPAR abortado",
+                (0, 0, 0, 0, B, 0, 0), 300)
 
     def aviso_talentos(self, v, agora_t):
         """Avisa (no log) quando ha ponto passivo disponivel."""
@@ -1333,6 +2036,15 @@ class IAVisual:
         self.modo = modo
         self.duracao = duracao
         self.rumo_base = rumo
+        # CONFIG EDITAVEL (Joao, 07/12/2026 16:55): lida no inicio de
+        # cada rodada de ia-config.json (ao lado do script). O Joao
+        # edita os numeros e a proxima rodada ja usa — sem codigo.
+        global CONFIG
+        self.cfg, _cfg_origem, _cfg_alt = carregar_config()
+        CONFIG = self.cfg
+        log(f"CONFIG {_cfg_origem}: ia-config.json"
+            + (f" — alterados: {', '.join(_cfg_alt)}" if _cfg_alt
+               else " (valores padrao)"))
         self.rand = random.Random()
         self.visao = Visao()
         self.overlay = Overlay()
@@ -1352,6 +2064,15 @@ class IAVisual:
         self.npc = DialogoNPC(npc_nome, npc_acao) if npc_nome else None
         # --- equipamento/talentos (leitura por cor; nao equipa sozinho) ---
         self.equip = Equipamento(self.sabedoria)
+        # MOUSE VIRTUAL (Joao, 07/12/2026 16:59): ativo na rodada para
+        # menus/inventario; comandos editaveis em ia-config.json.
+        self.mouse = MouseVirtual(self.cfg)
+        if self.mouse.ativo:
+            _cmds = [c for c, v in self.mouse.comandos.items() if v]
+            log(f"MOUSE VIRTUAL ativo: {', '.join(_cmds) or 'nenhum comando'} "
+                "— menus/inventario (nunca move o personagem)")
+        else:
+            log("MOUSE VIRTUAL desativado (config ou pynput indisponivel)")
         self.combo_passo = 0
         self.combo_inimigo_desde = 0.0
         self.recuo_ate = 0.0
@@ -1382,6 +2103,15 @@ class IAVisual:
         self.frasco_hp_antes = None
         self.frasco_sem_efeito = 0
         self.frasco_aguardando_efeito_ate = 0.0
+        # Guarda de eficacia do frasco de MANA (Joao, 07/12/2026 16:15):
+        # a de vida ja tinha (3x sem efeito -> suprime 60 s); a de mana
+        # NAO tinha — na rodada das 16:08 ele bebeu mana a cada 2,5 s
+        # por ~2 min com a mana travada em 0% (frasco vazio/sem carga),
+        # sem nunca subir. Mesma guarda: 3x sem efeito -> suprime 60 s.
+        self.frasco_mana_antes = None
+        self.frasco_mana_sem_efeito = 0
+        self.frasco_mana_aguardando_efeito_ate = 0.0
+        self.frasco_mana_suprimido_ate = 0.0
         self.ult_frasco_vida = 0.0
         self.ult_frasco_mana = 0.0
         self.cont_vida_baixa = 0
@@ -1391,6 +2121,10 @@ class IAVisual:
         self.desviar_ate = 0.0
         self.dir_desvio = (0, 0)
         self.ult_veer = 0.0  # desvio antecipado de parede (45°)
+        # PRECISAO (Joao, 07/12/2026 16:54): o desvio antecipado
+        # disparava num UNICO frame com parede/aviso — 1 frame ruidoso
+        # ja desviava. Exige 2 leituras seguidas com parede/aviso.
+        self.cont_parede = 0
         # --- 3 acoes novas (Joao, 07/12/2026): DESVIAR ANTECIPADO,
         # SAIR DO CANTO, PARAR E REAVALIAR ---
         self.reavaliando = False
@@ -1412,6 +2146,37 @@ class IAVisual:
         # agressiva); sem hostil, volta para EXPLORAR na hora, sem carencia.
         self.em_explorar = True
         self.ult_hostil_visto = 0.0
+        # --- ESTABILIZACAO DO SENSOR DE INIMIGOS (Joao, 07/12/2026 16:12):
+        # A barra vermelha some/aparece entre frames (inimigo se move,
+        # ataca, some atras de efeito/parede, ou sai do tamanho esperado
+        # 8-90 x 2-9 px) e o overlay piscava SIM/NAO a cada tick (~65 ms).
+        # Histerese/debounce: so liga com 2 leituras seguidas de barra
+        # confirmada e so desliga depois de 2,5 s sem barra. Enquanto
+        # travado, o overlay mostra a ultima posicao confirmada (nao
+        # some no gap de 1 frame). So ataca com barra confirmada.
+        self.inimigo_estavel = None
+        self.cont_barra_seg = 0
+        self.ult_barra_vista = 0.0
+        self.n_trocas_inimigo = 0  # trocas SIM<->NAO por rodada (diagnostico)
+        self._hostil_estavel_ant = False
+        # --- BARRA ESTAVEL NA MESMA POSICAO (Joao, 07/12/2026 16:31) ---
+        # Fragmento de pedra vermelha muda de lugar a cada frame (a
+        # camera anda); barra de inimigo de verdade move-se devagar.
+        # So conta para o latch se a barra estiver a <= 80 px da ultima
+        # vista na mesma posicao; senao o contador recomeca do zero.
+        self._barra_ult_pos = None
+        self._barra_estavel_cont = 0
+        # --- REVIDAR (Joao, 07/12/2026 16:31): apanhando de inimigo
+        # confirmado, bate de volta (combo imediato, B4). So com HP>=50%.
+        self.n_revidar = 0
+        # --- FOCO NO COMBO (Joao, 07/12/2026 16:34): durante o combo
+        # Y->RB->X a IA nao interrompe para explorar, desviar ou trocar
+        # de alvo — foca so em atacar ate o combo terminar ou o inimigo
+        # morrer/sumir. Excecao: rajada forte ou HP critico (sobrevivencia
+        # acima de tudo) quebram o foco. _combo_lock_alvo guarda a posicao
+        # do alvo travado (nao troca de alvo no meio do combo).
+        self._combo_lock = False
+        self._combo_lock_alvo = None
         # --- CHEFE (Joao, 07/12/2026 14:44): nao desviar do chefe,
         # aprimorar a batalha. Barra larga no topo = chefe ativo (latch
         # 3 s). Apos rajada, afastar 4 s sem atacar (nao voltar em 1,5 s
@@ -1420,11 +2185,16 @@ class IAVisual:
         self.chefe_ativo = False
         self.chefe_visto_ate = 0.0
         self.ult_rajada = 0.0
+        self.ult_rajada_pct = 0.0  # SENSORES: ultima rajada (% de HP num tick)
         self.afastar_chefe_ate = 0.0
         self.frasco_urgente = False
         # --- ATAQUE SEM PARAR (Joao, 07/12/2026 14:52): pausa entre
         # combos (0,8 s) e contadores de diagnostico por fonte do combo.
         self.prox_combo_ate = 0.0
+        self.ult_ciclo_fim = 0.0  # fim do ultimo ciclo Y->RB->X (janela de ataque)
+        self.multi_ativo = False  # >= 2 inimigos confirmados perto (AoE)
+        self.n_inimigos = 0  # barras validas perto neste tick (visao)
+        self.n_multi = 0  # ciclos de combo em modo multi-inimigo
         self.n_combo_barra = 0
         self.n_combo_mov = 0
         # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56): HP < 35% foge
@@ -1508,6 +2278,194 @@ class IAVisual:
             f"(abertura={score:.0f})")
         return ("PARAR E REAVALIAR", (0, 0, 0, 0, 0, 0, 0), 2000)
 
+    def sensores_texto(self, v, agora_t):
+        """SENSORES (Joao, 07/12/2026 16:56): leitura clara do que a IA
+        esta percebendo — vai para o overlay (linha Sensores) e para o
+        log a cada 15 s, para evoluir o projeto vendo o que ela ve.
+        INI = inimigo perto (hostil confirmado); RAJ = ultima rajada
+        (queda de HP num tick, ultimos 10 s); PAR = parede/canto a
+        frente ou travado; ITM = item unico no chao (distancia);
+        HP/MN = baixo ou ok; CHF = chefe ativo."""
+        ini = v.get("inimigo")
+        ini_txt = "nao"
+        if v.get("hostil") and ini is not None:
+            ini_txt = f"SIM {ini.get('dist', 0):.0f}px"
+        elif v.get("hostil"):
+            ini_txt = "SIM"
+        raj = "—"
+        if self.ult_rajada_pct > 0 and (agora_t - self.ult_rajada) <= 10.0:
+            raj = f"-{self.ult_rajada_pct * 100:.0f}%"
+        parede = "SIM" if (v.get("parede_frente")
+                           or self.travado_desde is not None
+                           or agora_t < self.desviar_ate) else "nao"
+        item = v.get("item_unico")
+        item_txt = f"{item['dist']:.0f}px" if item else "nao"
+        hp_txt = ("BAIXO" if v["hp"] < self.cfg["sobrevivencia"]["hp_recuperar"]
+                  else "ok")
+        mn_txt = ("BAIXA" if v["mana"] < self.cfg["frascos"]["hp_mana"]
+                  else "ok")
+        chf_txt = "SIM" if self.chefe_ativo else "nao"
+        mul_txt = f" | MUL {self.n_inimigos}" if self.multi_ativo else ""
+        return (f"INI {ini_txt} | RAJ {raj} | PAR {parede} | ITM {item_txt} | "
+                f"HP {hp_txt} | MN {mn_txt} | CHF {chf_txt}{mul_txt}")
+
+    def _combo(self, lx, ly, rx, ry, prefix, ini):
+        """Um passo do combo Y -> RB -> X (Pancada prepara, Esmaga detona,
+        Golpe limpa). O passo avanca a cada chamada; cada inimigo novo
+        comeca no Y. Usado pelo combate normal ("ATACAR COMBO") e pelo
+        REVIDAR ("REVIDAR COMBO") — mesmo combo, rotulo diferente."""
+        self.n_ataques += 1
+        passo = self.combo_passo % 3
+        self.combo_passo += 1
+        # FOCO NO COMBO (Joao, 07/12/2026 16:34): o ciclo comeca no Y —
+        # trava o alvo e o foco; o ciclo termina no X — destrava. O foco
+        # tambem limpa qualquer desvio pendente (nao desviar no meio do
+        # combo). Rajada/critico/recuperar quebram o foco (ver decidir).
+        if passo == 0:
+            self._combo_lock = True
+            self._combo_lock_alvo = dict(ini)
+            self.desviar_ate = 0.0
+            self.veer_ativo = False
+        if passo == 0:
+            if ini.get("fonte") == "barra":
+                self.n_combo_barra += 1
+            else:
+                self.n_combo_mov += 1
+            self.regra = "combo Y→RB: Pancada prepara atordoamento"
+            return (f"{prefix} Y Pancada", (lx, ly, rx, ry, Y, 0, 0), 220)
+        if passo == 1:
+            self.regra = "combo Y→RB: Esmaga detona o atordoamento"
+            return (f"{prefix} RB Esmaga", (lx, ly, rx, ry, RB, 0, 0), 220)
+        self.regra = "combo Y→RB→X: Golpe limpa o resto"
+        # Pausa pos-ciclo: 0,8 s sem atacar (MULTI-INIMIGO: 0,3 s — com
+        # varios inimigos em volta, a pressao AoE continua; a pausa
+        # longa deixava o grupo bater de graca entre os ciclos).
+        pausa = (self.cfg["combo"]["pausa_multi_s"] if self.multi_ativo
+                 else self.cfg["combo"]["pausa_entre_combos_s"])
+        self.prox_combo_ate = time.time() + pausa
+        self.ult_ciclo_fim = time.time()
+        if self.multi_ativo:
+            self.n_multi += 1
+        # FOCO NO COMBO: ciclo terminou no X — destrava o foco.
+        self._combo_lock = False
+        self._combo_lock_alvo = None
+        # MODO CHEFE: janela de ataque curta — 1 ciclo de combo e
+        # respirar 2 s de lado com escudo.
+        if self.chefe_ativo:
+            self.afastar_chefe_ate = time.time() + self.cfg["combo"]["respiro_chefe_s"]
+            self.ult_rajada = time.time()
+            log("CHEFE: ciclo de combo completo — respirar 2 s")
+        return (f"{prefix} X Golpe", (lx, ly, rx, ry, X, 0, 0), 220)
+
+    def _combate_ou_explorar(self, v, agora_t, hp, mana, ini, dist,
+                                 tomando_dano_confirmado):
+        """Combate + explorar (extraido do fim de decidir()).
+
+        FOCO NO COMBO (Joao, 07/12/2026 16:34): decidir() pode
+        chamar este metodo direto pelo atalho de foco, pulando
+        recuo/ritmo/NPC/item/desvio/travado no meio do combo.
+        Devolve (rotulo, estado, dur_ms) — sempre retorna.
+        """
+        # --- combate (so no modo jogar, so no estado ATACAR) ---
+        # Em EXPLORAR este bloco nem e alcancado: ele so anda/explora.
+        if (self.modo == "jogar" and ini is not None and dist is not None
+                and not self.em_explorar):
+            # se um salto foi usado, conferir se ele aproximou (aprendizado)
+            if self.mov.salto_pendente:
+                self.mov.registrar_salto(dist)
+                self.mov.salto_pendente = False
+            dx, dy = ini["x"] - CX, ini["y"] - CY
+            dd = max(1.0, dist)
+            rx, ry = int(dx / dd * 20000), int(dy / dd * 20000)
+            lx, ly = int(dx / dd * 18000), int(dy / dd * 18000)
+            # SABEDORIA (Joao): so e inimigo quem ATACA — barra vermelha
+            # visivel (ou, contra chefe, movimento perto com a barra do
+            # topo). Movimento sem barra NAO e inimigo: nao ataca e nem
+            # anda atras — ignora e explora. (O portao real esta no
+            # calculo de v["hostil"] acima; aqui so reforcado.)
+            hostil = bool(v.get("hostil"))
+            if ini.get("fonte") == "dano":
+                # SIM por dano sem inimigo visivel: NAO ataca no vazio
+                # (nao ha direcao para bater) — cai para o explorar
+                # abaixo; o recuo/frasco acima ja cuidou da defesa.
+                self.regra = "dano sem inimigo visivel — sem atacar no vazio"
+            elif self.chefe_ativo and (hp < 0.70 or mana < 0.30):
+                # CHEFE, regra ensinada (guia: "nunca entrar no chefe
+                # com frascos pela metade"): sem vida (>= 70%) ou sem
+                # mana (>= 30%, o Salto LB de fuga custa 30) NAO
+                # re-engaja o chefe — cai para o explorar/recuperar e
+                # deixa a mana/frascos voltarem antes de voltar a luta.
+                self.regra = ("chefe: sem vida/mana p/ lutar "
+                              f"(HP={hp*100:.0f}% mana={mana*100:.0f}%) "
+                              "— recuando para recuperar")
+            elif ini.get("fonte") == "movimento" and not hostil:
+                self.regra = "movimento sem ataque — nao e inimigo, ignora"
+                # cai para o explorar abaixo (nao retorna aqui)
+            elif (tomando_dano_confirmado and hostil and hp >= self.cfg["combo"]["revidar_hp_min"]
+                    and mana >= self.cfg["combo"]["revidar_mana_min"]
+                    and ini.get("fonte") in ("barra", "movimento")):
+                # REVIDAR (Joao, 07/12/2026 16:31): apanhando de inimigo
+                # CONFIRMADO (barra estavel perto ou movimento de chefe)
+                # — vira para ele (lx/ly/rx/ry ja miram nele) e bate de
+                # volta com o combo Y→RB→X NA HORA, sem esperar a pausa
+                # entre combos. So com HP >= 50% e mana >= 15%: com
+                # HP < 50% o RECUPERAR LONGE acima ja assumiu (fugir
+                # primeiro); sem mana nao ha combo para dar. Dano sem
+                # inimigo visivel (fonte "dano") NAO revida — nao ha
+                # direcao para bater (cai no explorar, defesa ja feita).
+                self.n_revidar += 1
+                self.regra = ("REVIDAR: apanhando de inimigo confirmado "
+                              "— batendo de volta")
+                log(f"REVIDAR sob ataque (HP={hp*100:.0f}% "
+                    f"mana={mana*100:.0f}%) — combo imediato")
+                return self._combo(lx, ly, rx, ry, "REVIDAR COMBO", ini)
+            elif dist <= (250 if self.multi_ativo else 180):
+                # MULTI-INIMIGO (Joao, 07/12/2026 17:21): com >= 2
+                # inimigos confirmados, o primeiro Y (Pancada Giratoria,
+                # em area) pode sair ate 250 px — nao precisa andar ate
+                # 180 px enquanto o grupo bate. O Y/RB sao em area e
+                # pegam o grupo; andar para perto so atrasa o AoE.
+                # TRAVA (Joao, 07/12/2026 14:22): sem hostil confirmado
+                # (barra vermelha) NAO ataca — conta como tentativa
+                # bloqueada e cai no explorar.
+                if not hostil:
+                    self.n_ataques_sem_inimigo += 1
+                    log("ATAQUE BLOQUEADO sem inimigo confirmado "
+                        f"(fonte={ini.get('fonte')})")
+                elif agora_t < self.prox_combo_ate:
+                    # PAUSA ENTRE COMBOS (Joao, 07/12/2026 14:52): apos
+                    # 1 ciclo Y->RB->X, 0,8 s sem atacar — reposiciona
+                    # de lado. Sem isso o combo repetia sem parar
+                    # (1,7 ataque/s com "Inimigo: nao" no overlay).
+                    # Contra chefe a pausa e maior (respiro 2 s, ver X).
+                    dx2, dy2 = self.mov.reposicionar()
+                    self.regra = "pausa entre combos — reposicionando"
+                    return ("ATACAR pausa entre combos",
+                            (dx2, dy2, 0, 0, 0, 0, 0), 200)
+                else:
+                    # combo Y -> RB -> X com estado: cada novo inimigo comeca
+                    # no Y (Pancada prepara o atordoamento, Esmaga detona).
+                    return self._combo(lx, ly, rx, ry, "ATACAR COMBO", ini)
+            else:
+                # inimigo hostil longe: aproximar (salto se > 350px)
+                lx, ly, rx, ry, salto = self.mov.aproximar(ini, agora_t)
+                if salto:
+                    self.mov.salto_pendente = True
+                    self.regra = "aproximar com Salto Impactante (LB)"
+                    return ("ATACAR APROXIMAR LB salto", (lx, ly, rx, ry, LB, 0, 0), 350)
+                self.dir_atual = (lx, ly)
+                return ("ATACAR APROXIMAR andar", (lx, ly, rx, ry, 0, 0, 0), 200)
+
+        # --- explorar: andar no rumo (modulo de movimentacao, aprende) ---
+        lx, ly = self.mov.explorar(agora_t)
+        self.dir_atual = (lx, ly)
+        # SEM VARREDURA (Joao, 07/12/2026 14:22): atacar SO com inimigo
+        # de verdade — barra vermelha, dano confirmado no HP, ou
+        # aproximacao agressiva. A varredura Y enquanto andava (ate 3 s
+        # depois de ver um inimigo, ja sem ninguem na tela) gastava mana
+        # e batia no vazio — removida. Andar/explorar continua, atacar nao.
+        return ("EXPLORAR andar", (lx, ly, 0, 0, 0, 0, 0), 200)
+
     def decidir(self, v):
         """Maestro: recebe a visao, devolve (rotulo, estado, dur_ms)."""
         agora_t = time.time()
@@ -1515,10 +2473,13 @@ class IAVisual:
         hp_raw = v.get("hp_raw", hp)
         ini = v.get("inimigo")
         dist = ini["dist"] if ini else None
-        if ini is None:
-            # sem inimigo: o proximo combate comeca o combo do zero (Y)
-            self.combo_passo = 0
-        self.hp_min = min(self.hp_min, hp)
+        # (nao zerar o combo aqui: a barra bruta some 1 frame e o combo
+        # recomecaria do zero a cada piscada — o reset so acontece no
+        # bloco estabilizado abaixo, quando o sensor ESTAVEL desliga.)
+        # hp_min ignora leitura 0 (frame escuro/menu no inicio da
+        # rodada — 07/12/2026 16:47: hp_min ficou 0.0% com HP em 97%).
+        if hp > 0.02:
+            self.hp_min = min(self.hp_min, hp)
 
         # --- SABEDORIA: menu do jogo aberto — ESPERAR sem apertar nada ---
         # Outro agente (ex.: relog) ou o Joao pode estar usando o menu.
@@ -1744,31 +2705,137 @@ class IAVisual:
         elif agora_t - self.chefe_visto_ate > 3.0:
             self.chefe_ativo = False
 
-        # hostilidade PARA ATACAR: so barra vermelha visivel — ou,
-        # contra chefe, movimento perto (a barra do topo confirma o
-        # chefe). "Dano confirmado" e "aproximacao agressiva" NAO
-        # bastam para atacar (Joao, 07/12/2026 14:52): o orbe de HP
-        # tem ruido (+-2-5%) que marcava "dano" sozinho, e o proprio
-        # golpe da IA criava "movimento" no anel — o combo se
-        # auto-alimentava (69 ataques em 43 s com "Inimigo: nao" no
-        # overlay; atq=192 em 154 s na rodada das 14:50). Dano e
-        # aproximacao so servem para DEFESA (recuo/frasco) — ver
-        # v["ameaca"] abaixo. Sem barra, nao ataca: volta p/ EXPLORAR.
+        # hostilidade PARA O SENSOR (Joao, 07/12/2026 16:18 — regra
+        # final): SIM = barra vermelha PERTO (<= 250 px) OU dano
+        # confirmado. O dano sozinho NAO dispara ataque no vazio: se
+        # nao ha barra/movimento visivel, o sensor fica SIM com fonte
+        # "dano" e o bloco de combate abaixo NAO ataca (cai para o
+        # explorar) — o dano serve para ligar o sensor e para a defesa
+        # (recuo/frasco), nunca para bater no vazio. O auto-alimentacao
+        # antiga (69 ataques em 43 s com "Inimigo: nao") era movimento
+        # do proprio golpe + ruido do orbe de HP marcando "dano" — por
+        # isso o dano aqui exige 2 leituras seguidas (ver
+        # tomando_dano_confirmado acima), nunca 1 leitura isolada.
         v["ameaca"] = bool(tomando_dano_confirmado
                            or self.aproximacao_agressiva)
-        v["hostil"] = bool(ini is not None and (
-            ini.get("fonte") == "barra"
-            or (self.chefe_ativo and ini.get("fonte") == "movimento"
-                and dist is not None and dist <= 250)))
-        # EXPLORAR x ATACAR: hostil confirmado -> ATACAR; senao EXPLORAR
-        # (so anda, nao ataca). Sem carencia: perdeu o hostil, volta ja.
-        # E o combo recomeca do zero (Y) no proximo inimigo.
+        # BARRA ESTAVEL NA MESMA POSICAO (Joao, 07/12/2026 16:31): a
+        # pedra vermelha muda de lugar a cada frame; barra de verdade
+        # move-se devagar. So vale como barra se estiver a <= 80 px da
+        # ultima barra vista; senao o contador recomeca (fragmento
+        # isolado nunca chega a 2 leituras na mesma posicao).
+        barra_perto_bruto = bool(
+            ini is not None and ini.get("fonte") == "barra"
+            and dist is not None and dist <= self.cfg["sensor"]["distancia_max_px"])
+        if barra_perto_bruto:
+            if (self._barra_ult_pos is not None
+                    and math.hypot(ini["x"] - self._barra_ult_pos[0],
+                                   ini["y"] - self._barra_ult_pos[1]) <= self.cfg["sensor"]["estabilidade_px"]):
+                self._barra_estavel_cont += 1
+            else:
+                self._barra_estavel_cont = 1
+            self._barra_ult_pos = (ini["x"], ini["y"])
+        else:
+            self._barra_estavel_cont = 0
+            self._barra_ult_pos = None
+        barra_estavel = bool(barra_perto_bruto
+                             and self._barra_estavel_cont >= self.cfg["sensor"]["leituras_confirmar"])
+        # O latch abaixo exige cont_barra_seg >= 2: as 2 leituras
+        # estaveis ja contam (senao seriam 3 leituras ate travar).
+        if barra_perto_bruto:
+            self.cont_barra_seg = self._barra_estavel_cont
+        hostil_bruto = bool(
+            barra_estavel
+            or (self.chefe_ativo and ini is not None
+                and ini.get("fonte") == "movimento"
+                and dist is not None and dist <= self.cfg["sensor"]["distancia_max_px"])
+            or tomando_dano_confirmado)
+        barra_vista = bool(ini is not None
+                           and ini.get("fonte") == "barra")
+        barra_perto = bool(barra_vista and dist is not None
+                           and dist <= self.cfg["sensor"]["distancia_max_px"])
+        mov_chefe_perto = bool(
+            self.chefe_ativo and ini is not None
+            and ini.get("fonte") == "movimento"
+            and dist is not None and dist <= self.cfg["sensor"]["distancia_max_px"])
+        # --- SENSOR ESTAVEL v2 (Joao, 07/12/2026 16:12 + 16:18):
+        # Regra final do SIM: (barra vermelha PERTO, <= 250 px) OU
+        # (dano confirmado no HP). Barra longe entra e sai do campo de
+        # visao e fazia o sensor piscar SIM/NAO sem parar; dano quer
+        # dizer que tem inimigo atacando, mesmo sem barra perto.
+        # Histerese: so liga com 2 leituras seguidas confirmadas e so
+        # desliga depois de 2,5 s sem nenhuma confirmacao. Enquanto
+        # ligado, v["inimigo"] fica na ultima posicao confirmada.
+        if hostil_bruto:
+            self.cont_barra_seg += 1
+            self.ult_barra_vista = agora_t
+            if ini is not None and (barra_perto or mov_chefe_perto):
+                pos = dict(ini)
+            elif ini is not None and ini.get("fonte") == "movimento":
+                pos = dict(ini)  # dano + movimento: posicao do atacante
+            else:
+                pos = None  # dano sem nada visivel: SIM sem posicao
+            if self.inimigo_estavel is None:
+                if self.cont_barra_seg >= self.cfg["sensor"]["leituras_confirmar"]:
+                    self.inimigo_estavel = (
+                        pos if pos is not None else
+                        {"x": CX, "y": CY, "dist": 0.0, "fonte": "dano"})
+                    log("INIMIGO CONFIRMADO "
+                        f"({self.cfg['sensor']['leituras_confirmar']} leituras seguidas) — "
+                        "sensor travado em SIM "
+                        f"({self.inimigo_estavel['fonte']})")
+            elif pos is not None:
+                self.inimigo_estavel = pos
+            # se pos None, mantem a ultima posicao travada
+        else:
+            self.cont_barra_seg = 0
+            if (self.inimigo_estavel is not None
+                    and agora_t - self.ult_barra_vista > self.cfg["sensor"]["tempo_sem_confirmacao_s"]):
+                self.inimigo_estavel = None
+                log(f"INIMIGO: sem confirmacao ha {self.cfg['sensor']['tempo_sem_confirmacao_s']} s — sensor volta para NAO")
+        hostil_estavel = self.inimigo_estavel is not None
+        if hostil_estavel != self._hostil_estavel_ant:
+            self.n_trocas_inimigo += 1
+            self._hostil_estavel_ant = hostil_estavel
+        v["hostil"] = hostil_estavel
+        # MULTI-INIMIGO (Joao, 07/12/2026 17:21): >= 2 barras validas
+        # perto (a visao ja contou em v["n_barras"]) com o sensor hostil
+        # travado = grupo confirmado. Nao precisa de trava extra: o
+        # latch de 2 leituras do hostil ja protege contra flicker.
+        # Mira no CENTRO do grupo (v["grupo_xy"]): o Y (Pancada) e o
+        # RB (Esmaga) sao em area e pegam varios de uma vez — mirar no
+        # inimigo mais proximo sozinho desperdica o AoE.
+        self.n_inimigos = int(v.get("n_barras", 0) or 0) if hostil_estavel else 0
+        self.multi_ativo = bool(hostil_estavel and self.n_inimigos >= 2)
+        alvo_combate = ini
+        dist_combate = dist
+        if self.multi_ativo and v.get("grupo_xy") is not None:
+            gx, gy = v["grupo_xy"]
+            alvo_combate = {"x": gx, "y": gy,
+                            "dist": math.hypot(gx - CX, gy - CY),
+                            "fonte": "barra"}
+            dist_combate = alvo_combate["dist"]
+        if hostil_estavel:
+            v["inimigo"] = self.inimigo_estavel
+            ini = self.inimigo_estavel
+            dist = ini["dist"]
+        else:
+            v["inimigo"] = None
+            ini = None
+            dist = None
+        # EXPLORAR x ATACAR: hostil ESTAVEL -> ATACAR; senao EXPLORAR
+        # (so anda, nao ataca). Sem carencia no bruto: perdeu o hostil
+        # estavel, volta ja. E o combo recomeca do zero (Y) no proximo
+        # inimigo.
         if v["hostil"]:
             self.ult_hostil_visto = agora_t
             self.em_explorar = False
         else:
             self.em_explorar = True
             self.combo_passo = 0
+            # inimigo morreu/sumiu (sensor estavel desligou) — o foco no
+            # combo acaba junto: nao atacar o ultimo lugar conhecido.
+            self._combo_lock = False
+            self._combo_lock_alvo = None
         # varredura Y so depois de um inimigo DE VERDADE (hostil) — nunca
         # atras de movimento nao hostil (NPC/ave na vila).
         if v["hostil"]:
@@ -1776,7 +2843,7 @@ class IAVisual:
 
         # inimigo de verdade: SO barra vermelha (a varredura Y foi
         # removida, mas o registro fica coerente com o portao de ataque).
-        if ini is not None and ini.get("fonte") == "barra":
+        if barra_vista:
             self.ult_inimigo_real_visto = agora_t
 
         # --- SABEDORIA: rajada de chefe (Kabala mergulho / Azarian) ---
@@ -1789,17 +2856,23 @@ class IAVisual:
         # -37% -> 14:43:36 ATACAR COMBO X -> 14:43:37 -93% -> morto).
         # Agora: afastar 4 s SEM atacar + frasco urgente; so re-engajar
         # com HP >= 70% (o bloco CHEFE-afastar abaixo faz cumprir isso).
-        if queda >= 0.099 and (agora_t - self.inicio) >= 5.0:
+        if queda >= self.cfg["sobrevivencia"]["rajada_min"] and (agora_t - self.inicio) >= 5.0:
             if self.npc is not None and self.npc.ativo:
                 self.npc.abortar("rajada de chefe — sobrevivencia primeiro")
             dx, dy = self.mov.recuar(agora_t)
             self.recuo_ate = agora_t + 1.5
             self.ult_rajada = agora_t
-            self.afastar_chefe_ate = agora_t + 4.0
+            # SENSORES (Joao, 07/12/2026 16:56): guarda a ultima rajada
+            # para mostrar no overlay/log (sensor de dano/rajada).
+            self.ult_rajada_pct = queda
+            self.afastar_chefe_ate = agora_t + self.cfg["sobrevivencia"]["afastar_chefe_s"]
             self.frasco_urgente = True
             self.regra = "rajada de chefe (>=10% num tick) — LB+RT"
             log(f"RAJADA CHEFE: -{queda*100:.0f}% num tick — recuando LB+RT "
                 f"(afastado ate +4 s, frasco urgente)")
+            # FOCO NO COMBO: rajada forte QUEBRA o foco (sobrevivencia).
+            self._combo_lock = False
+            self._combo_lock_alvo = None
             return ("RAJADA CHEFE recuar", (dx, dy, 0, 0, LB, 0, 255), 500)
 
         # --- critico: HP < 25% -> recuo + bloqueio; fugir, nao parar ---
@@ -1810,6 +2883,9 @@ class IAVisual:
         # estado) ate recuperar; so para se HP < 12% por mais de 10 s
         # (travado de verdade, sem recuperacao nenhuma).
         if hp < 0.25:
+            # FOCO NO COMBO: HP critico QUEBRA o foco (sobrevivencia).
+            self._combo_lock = False
+            self._combo_lock_alvo = None
             if (agora_t - self.inicio) < 5.0:
                 # aquecimento: a leitura pode ser transitoria (a tela
                 # escurece ao abrir um dialogo — foi o "CRITICO HP=24%"
@@ -1835,7 +2911,8 @@ class IAVisual:
             return ("CRITICO fugir", (dx, dy, 0, 0, DPAD_CIMA, 0, 255), 400)
         self.critico_desde = None
 
-        # --- frascos (2 leituras seguidas, cooldown 1,0 s; 2,5 s p/ mana) ---
+        # --- frascos (2 leituras seguidas; cooldown 3,0 s vida / 5,0 s mana,
+        # 1,0 s / 2,5 s em critico) ---
         # usa HP bruto (sem suavizacao): o HP suavizado atrasa e o frasco
         # saia tarde (ex.: 70% em vez de 85% na rodada observar)
         # GUARDA CONTRA SPAM (Vale dos Titas, 13:14): o HP ficou parado
@@ -1862,22 +2939,34 @@ class IAVisual:
         # (HP < 50%) a supressao por "3x sem efeito" e ignorada: morrer
         # por nao beber e pior que o spam (que ja nao existe mais — o
         # frasco agora e D-pad, nao tecla "1").
-        limiar_vida = 0.90 if (self.chefe_ativo
+        limiar_vida = (self.cfg["frascos"]["hp_vida_chefe"] if (self.chefe_ativo
                                or (v.get("hostil") and dist is not None
-                                   and dist <= 180)) else 0.85
+                                   and dist <= 180)) else self.cfg["frascos"]["hp_vida"])
         if hp_raw >= limiar_vida:
             self.frasco_urgente = False
         if hp_raw < limiar_vida:
             self.cont_vida_baixa += 1
         else:
             self.cont_vida_baixa = 0
-        if mana < 0.30:
+        if mana < self.cfg["frascos"]["hp_mana"]:
             self.cont_mana_baixa += 1
         else:
             self.cont_mana_baixa = 0
+        # PRECISAO (Joao, 07/12/2026 16:54): frasco cura AO LONGO de
+        # 2-3 s — beber a cada 1,0 s gasta carga sem curar mais (o
+        # log da morte das 16:51 mostra frasco de vida a cada 1-2 s
+        # com HP subindo devagar). Cooldown 3,0 s p/ vida e 5,0 s
+        # p/ mana quando NAO e critico; em critico (HP < 25% / mana
+        # < 10%) mantem 1,0 s / 2,5 s — morrer por nao beber e pior.
+        cooldown_vida = (self.cfg["frascos"]["cooldown_vida_critico_s"]
+                         if hp_raw < self.cfg["frascos"]["hp_critico"]
+                         else self.cfg["frascos"]["cooldown_vida_s"])
+        cooldown_mana = (self.cfg["frascos"]["cooldown_mana_critico_s"]
+                         if mana < self.cfg["frascos"]["mana_critico"]
+                         else self.cfg["frascos"]["cooldown_mana_s"])
         if (self.cont_vida_baixa >= 2
                 or (self.frasco_urgente and hp_raw < limiar_vida)) \
-                and (agora_t - self.ult_frasco_vida) > 1.0 \
+                and (agora_t - self.ult_frasco_vida) > cooldown_vida \
                 and (agora_t >= self.frasco_suprimido_ate
                      or hp_raw < 0.50):
             self.ult_frasco_vida = agora_t
@@ -1899,25 +2988,50 @@ class IAVisual:
             self.n_frascos += 1
             log(f"frasco de vida HP={hp*100:.0f}% (D-pad cima)")
             return ("FRASCO vida", (0, 0, 0, 0, DPAD_CIMA, 0, 0), 300)
-        if self.cont_mana_baixa >= 2 and (agora_t - self.ult_frasco_mana) > 2.5:
+        if self.cont_mana_baixa >= 2 and (agora_t - self.ult_frasco_mana) > cooldown_mana \
+                and agora_t >= self.frasco_mana_suprimido_ate:
             self.ult_frasco_mana = agora_t
             self.cont_mana_baixa = 0
             self.n_frascos += 1
+            if self.frasco_mana_aguardando_efeito_ate <= 0.0:
+                self.frasco_mana_antes = mana
+                self.frasco_mana_aguardando_efeito_ate = agora_t + 5.0
             log("frasco de mana (D-pad direita)")
             return ("FRASCO mana", (0, 0, 0, 0, DPAD_DIR, 0, 0), 300)
+        # Guarda de eficacia do frasco de MANA (espelho da de vida):
+        # se 3 frascos seguidos nao subirem a mana em >= 5% em 5 s,
+        # o frasco esta vazio — suprime por 60 s em vez de beber no
+        # vazio a cada 2,5 s (foi o spam das 16:13-16:15 com mana 0%).
+        if self.frasco_mana_aguardando_efeito_ate > 0.0 \
+                and agora_t > self.frasco_mana_aguardando_efeito_ate:
+            self.frasco_mana_aguardando_efeito_ate = 0.0
+            if mana >= (self.frasco_mana_antes or 0.0) + 0.05:
+                self.frasco_mana_sem_efeito = 0
+            else:
+                self.frasco_mana_sem_efeito += 1
+                if self.frasco_mana_sem_efeito >= 3:
+                    self.frasco_mana_sem_efeito = 0
+                    self.frasco_mana_suprimido_ate = agora_t + 60.0
+                    log("FRASCO DE MANA sem efeito 3x (mana nao subiu) — "
+                        "suprimido por 60 s (frasco vazio)")
 
-        # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56): HP < 35% ---
+        # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56 + 16:15): HP baixo ---
         # Causa da 4a morte (14:53): 20 s lutando com HP 13-30% — o
         # frasco curava (28% -> 54%) mas o dano voltava, e ele ficou
-        # no canto trocando golpe ate a rajada final. Agora: HP < 35%
+        # no canto trocando golpe ate a rajada final. Agora: HP baixo
         # CORRE para longe do inimigo (escudo levantado, frasco, SEM
         # atacar) e so volta com HP >= 70% E 4 s sem dano. O frasco
         # (bloco acima) continua podendo sair durante a fuga.
-        if self.recuperar_desde is None and hp < 0.35:
+        # Contra CHEFE o limiar e 60% (nao 35%): a 6a morte (16:15) foi
+        # uma rajada de -48% com HP 45% — a 35% ele ja estava morto
+        # antes de fugir. Rajada de chefe mata com HP < 60%.
+        limiar_recuperar = (self.cfg["sobrevivencia"]["hp_recuperar_chefe"]
+                            if self.chefe_ativo else self.cfg["sobrevivencia"]["hp_recuperar"])
+        if self.recuperar_desde is None and hp < limiar_recuperar:
             self.recuperar_desde = agora_t
             log(f"RECUPERAR LONGE: HP={hp*100:.0f}% — fugindo para recuperar")
         if self.recuperar_desde is not None:
-            if hp >= 0.70 and (agora_t - self.ult_dano) > 4.0:
+            if hp >= self.cfg["sobrevivencia"]["hp_voltar_luta"] and (agora_t - self.ult_dano) > 4.0:
                 log(f"RECUPERADO: HP={hp*100:.0f}% — voltando a luta")
                 self.recuperar_desde = None
             else:
@@ -1933,6 +3047,9 @@ class IAVisual:
                 ly = max(-20000, min(20000, ly))
                 self.mov.dir_atual = (lx, ly)
                 self.regra = "HP baixo — fugindo para recuperar (sem atacar)"
+                # FOCO NO COMBO: fugir para recuperar QUEBRA o foco.
+                self._combo_lock = False
+                self._combo_lock_alvo = None
                 return ("RECUPERAR LONGE fugir", (lx, ly, 0, 0, DPAD_CIMA, 0, 255), 300)
 
         # --- MODO CHEFE: afastado apos rajada — sem atacar ---
@@ -1951,12 +3068,53 @@ class IAVisual:
             if hp < 0.70 and self.chefe_ativo:
                 self.afastar_chefe_ate = max(self.afastar_chefe_ate,
                                              agora_t + 2.0)
+            # JANELA DE ATAQUE (Joao, 07/12/2026 17:21 — "por que demora
+            # p/ atacar?"): MEDIDO — a trava de 2 leituras e rapida
+            # (~140 ms a 70 ms/tick); o atraso real era este afastar de
+            # 4 s renovado a cada rajada (rajadas a cada 1-2 s vs o
+            # chefe) — 0 ataques em 2 rodadas (87 s + 81 s). Com HP >=
+            # 70% (portao de re-engaje), mana >= 30%, hostil perto e
+            # >= janela_ataque_s (1,5 s) desde a ultima rajada, abre UMA
+            # janela: 1 ciclo Y->RB->X e volta a respirar 2 s (o _combo
+            # poe afastar +2 s ao terminar o ciclo vs chefe; o guarda
+            # ult_ciclo_fim impede 2 ciclos seguidos). Sem HP/mana,
+            # segue afastado — sobrevivencia continua acima de tudo.
+            if (hp >= self.cfg["sobrevivencia"]["hp_voltar_luta"]
+                    and mana >= 0.30 and hostil_estavel and ini is not None
+                    and dist_combate is not None and dist_combate <= 180
+                    and (agora_t - self.ult_rajada)
+                    >= self.cfg["sobrevivencia"]["janela_ataque_s"]
+                    and (agora_t - self.ult_ciclo_fim)
+                    >= self.cfg["combo"]["respiro_chefe_s"]):
+                log(f"JANELA DE ATAQUE vs chefe (HP={hp*100:.0f}%) — 1 ciclo")
+                return self._combate_ou_explorar(
+                    v, agora_t, hp, mana, alvo_combate, dist_combate,
+                    tomando_dano_confirmado)
             if hp < 0.50:
                 dx, dy = self.mov.recuar(agora_t)
             else:
                 dx, dy = self.mov.reposicionar()
             self.regra = "chefe: afastado apos rajada — escudo, sem atacar"
+            # FOCO NO COMBO: afastar de chefe QUEBRA o foco.
+            self._combo_lock = False
+            self._combo_lock_alvo = None
             return ("CHEFE afastar RT", (dx, dy, 0, 0, 0, 0, 255), 300)
+
+        # --- FOCO NO COMBO (Joao, 07/12/2026 16:34) ---
+        # Durante o combo (trava ativa) e com o inimigo ainda hostil, a
+        # IA vai DIRETO para o combate no alvo travado — pula recuo,
+        # ritmo, escudo parado, NPC, item unico, desvio antecipado e
+        # travado/desviar. Nao troca de alvo no meio do combo: mira na
+        # posicao travada, nao no inimigo mais proximo do frame atual.
+        # Rajada, critico, frasco, recuperar e afastar de chefe estao
+        # ACIMA daqui — sobrevivencia continua podendo interromper.
+        if self._combo_lock and v.get("hostil") and ini is not None:
+            alvo = dict(self._combo_lock_alvo) if self._combo_lock_alvo else dict(ini)
+            alvo["dist"] = math.hypot(alvo["x"] - CX, alvo["y"] - CY)
+            alvo.setdefault("fonte", "barra")
+            return self._combate_ou_explorar(v, agora_t, hp, mana, alvo,
+                                             alvo["dist"],
+                                             tomando_dano_confirmado)
 
         # --- recuo: dano sem inimigo visivel (rajada de fora da tela) ---
         if tomando_dano and (ini is None or (dist is not None and dist > 420)):
@@ -2005,6 +3163,12 @@ class IAVisual:
         if res_eq is not None:
             self.regra = "item unico no chao — priorizar pegar"
             return res_eq
+        # EQUIPAR (Joao, 07/12/2026 16:35): unico ja pego e melhor que
+        # o equipado -> equipar (maquina de estados, com guardas).
+        res_eq = self.equip.equipar_passo(v, agora_t, self.mov, ini, ia=self)
+        if res_eq is not None:
+            self.regra = "equipar item unico melhor (comparado)"
+            return res_eq
 
         # --- DESVIO ANTECIPADO (Joao): parede ANTES de bater ---
         # Se a regiao a frente e parede (escura/uniforme) ou as bordas
@@ -2016,7 +3180,13 @@ class IAVisual:
                 and (agora_t - self.ult_veer) > 2.5:
             parede = bool(v.get("parede_frente"))
             aviso = bd is not None and 5.0 <= bd < 12.0
+            # PRECISAO: 2 leituras seguidas (ver cont_parede) — 1 frame
+            # ruidoso nao desvia mais; sem parede/aviso o contador zera.
             if parede or aviso:
+                self.cont_parede += 1
+            else:
+                self.cont_parede = 0
+            if (parede or aviso) and self.cont_parede >= 2:
                 be = v.get("borda_esq")
                 bdif = v.get("borda_dir")
                 if be is not None and bdif is not None:
@@ -2078,7 +3248,7 @@ class IAVisual:
         if bd is not None and bd < 5.0:
             if self.travado_desde is None:
                 self.travado_desde = agora_t
-            elif (agora_t - self.travado_desde) > 1.2 and agora_t > self.desviar_ate:
+            elif (agora_t - self.travado_desde) > self.cfg["movimento"]["tempo_travado_s"] and agora_t > self.desviar_ate:
                 self.travadas += 1
                 if agora_t < self.recuo_ate:
                     self.mov.registrar_recuo_bloqueado()
@@ -2113,111 +3283,38 @@ class IAVisual:
             self.mov.dir_atual = (dx, dy)
             if bd is not None and bd < 5.0:
                 self.mov.registrar_desvio_falhou(agora_t)
+            # SAIR DO CANTO com salto (Joao, 07/12/2026 16:31): na 2a/3a
+            # travada o desvio escalado sai com LB (Salto Impactante) no
+            # 1o tick da fuga — um salto so, consumido aqui.
+            lb_fuga = 0
+            if self.mov.salto_fuga_pendente:
+                lb_fuga = LB
+                self.mov.salto_fuga_pendente = False
+                self.mov.n_saltos += 1
+                log("SAIR DO CANTO: salto LB na fuga")
             if self.veer_ativo and agora_t < self.veer_ate:
                 rot = "DESVIAR ANTECIPADO"
             elif self.sair_canto:
                 rot = "SAIR DO CANTO"
             else:
                 rot = "DESVIAR parede"
-            return (rot, (dx, dy, 0, 0, 0, 0, 0), 200)
+            return (rot, (dx, dy, 0, 0, lb_fuga, 0, 0), 200)
 
-        # --- combate (so no modo jogar, so no estado ATACAR) ---
-        # Em EXPLORAR este bloco nem e alcancado: ele so anda/explora.
-        if (self.modo == "jogar" and ini is not None and dist is not None
-                and not self.em_explorar):
-            # se um salto foi usado, conferir se ele aproximou (aprendizado)
-            if self.mov.salto_pendente:
-                self.mov.registrar_salto(dist)
-                self.mov.salto_pendente = False
-            dx, dy = ini["x"] - CX, ini["y"] - CY
-            dd = max(1.0, dist)
-            rx, ry = int(dx / dd * 20000), int(dy / dd * 20000)
-            lx, ly = int(dx / dd * 18000), int(dy / dd * 18000)
-            # SABEDORIA (Joao): so e inimigo quem ATACA — barra vermelha
-            # visivel (ou, contra chefe, movimento perto com a barra do
-            # topo). Movimento sem barra NAO e inimigo: nao ataca e nem
-            # anda atras — ignora e explora. (O portao real esta no
-            # calculo de v["hostil"] acima; aqui so reforcado.)
-            hostil = bool(v.get("hostil"))
-            if ini.get("fonte") == "movimento" and not hostil:
-                self.regra = "movimento sem ataque — nao e inimigo, ignora"
-                # cai para o explorar abaixo (nao retorna aqui)
-            elif dist <= 180:
-                # TRAVA (Joao, 07/12/2026 14:22): sem hostil confirmado
-                # (barra vermelha) NAO ataca — conta como tentativa
-                # bloqueada e cai no explorar.
-                if not hostil:
-                    self.n_ataques_sem_inimigo += 1
-                    log("ATAQUE BLOQUEADO sem inimigo confirmado "
-                        f"(fonte={ini.get('fonte')})")
-                elif agora_t < self.prox_combo_ate:
-                    # PAUSA ENTRE COMBOS (Joao, 07/12/2026 14:52): apos
-                    # 1 ciclo Y->RB->X, 0,8 s sem atacar — reposiciona
-                    # de lado. Sem isso o combo repetia sem parar
-                    # (1,7 ataque/s com "Inimigo: nao" no overlay).
-                    # Contra chefe a pausa e maior (respiro 2 s, ver X).
-                    dx2, dy2 = self.mov.reposicionar()
-                    self.regra = "pausa entre combos — reposicionando"
-                    return ("ATACAR pausa entre combos",
-                            (dx2, dy2, 0, 0, 0, 0, 0), 200)
-                else:
-                    # combo Y -> RB -> X com estado: cada novo inimigo comeca
-                    # no Y (Pancada prepara o atordoamento, Esmaga detona).
-                    self.n_ataques += 1
-                    passo = self.combo_passo % 3
-                    self.combo_passo += 1
-                    if passo == 0:
-                        # diagnostico: o que disparou o combo — barra ou
-                        # movimento (chefe)? Aparece no status/resumo.
-                        if ini.get("fonte") == "barra":
-                            self.n_combo_barra += 1
-                        else:
-                            self.n_combo_mov += 1
-                        self.regra = "combo Y→RB: Pancada prepara atordoamento"
-                        return ("ATACAR COMBO Y Pancada", (lx, ly, rx, ry, Y, 0, 0), 220)
-                    if passo == 1:
-                        self.regra = "combo Y→RB: Esmaga detona o atordoamento"
-                        return ("ATACAR COMBO RB Esmaga", (lx, ly, rx, ry, RB, 0, 0), 220)
-                    self.regra = "combo Y→RB→X: Golpe limpa o resto"
-                    # Pausa pos-ciclo: 0,8 s sem atacar.
-                    self.prox_combo_ate = agora_t + 0.8
-                    # MODO CHEFE: janela de ataque curta — 1 ciclo de
-                    # combo e respirar 2 s de lado com escudo, em vez de
-                    # ficar parado trocando golpe com o chefe (o proximo
-                    # telegrafado dele vem logo depois do nosso Golpe).
-                    if self.chefe_ativo:
-                        self.afastar_chefe_ate = agora_t + 2.0
-                        self.ult_rajada = agora_t
-                        log("CHEFE: ciclo de combo completo — respirar 2 s")
-                    return ("ATACAR COMBO X Golpe", (lx, ly, rx, ry, X, 0, 0), 220)
-            else:
-                # inimigo hostil longe: aproximar (salto se > 350px)
-                lx, ly, rx, ry, salto = self.mov.aproximar(ini, agora_t)
-                if salto:
-                    self.mov.salto_pendente = True
-                    self.regra = "aproximar com Salto Impactante (LB)"
-                    return ("ATACAR APROXIMAR LB salto", (lx, ly, rx, ry, LB, 0, 0), 350)
-                self.dir_atual = (lx, ly)
-                return ("ATACAR APROXIMAR andar", (lx, ly, rx, ry, 0, 0, 0), 200)
-
-        # --- explorar: andar no rumo (modulo de movimentacao, aprende) ---
-        lx, ly = self.mov.explorar(agora_t)
-        self.dir_atual = (lx, ly)
-        # SEM VARREDURA (Joao, 07/12/2026 14:22): atacar SO com inimigo
-        # de verdade — barra vermelha, dano confirmado no HP, ou
-        # aproximacao agressiva. A varredura Y enquanto andava (ate 3 s
-        # depois de ver um inimigo, ja sem ninguem na tela) gastava mana
-        # e batia no vazio — removida. Andar/explorar continua, atacar nao.
-        return ("EXPLORAR andar", (lx, ly, 0, 0, 0, 0, 0), 200)
+        # --- combate / explorar (ver _combate_ou_explorar) ---
+        # MULTI-INIMIGO: mira no centro do grupo (alvo_combate), nao no
+        # inimigo mais proximo sozinho — o Y/RB em area pegam o grupo.
+        return self._combate_ou_explorar(v, agora_t, hp, mana, alvo_combate,
+                                         dist_combate, tomando_dano_confirmado)
 
     def rodar(self):
         log(f"IA VISUAL iniciada modo={self.modo} duracao={self.duracao}s rumo={self.rumo_base}")
-        log("SEM VARREDURA: ataques SO com barra vermelha visivel "
-            "(ou chefe no topo + movimento perto); dano/aproximacao "
-            "so servem para defesa, nao para atacar")
+        log("SEM VARREDURA: ataques SO com barra vermelha PERTO "
+            "(<= 250 px) ou movimento perto de chefe; dano confirmado "
+            "liga o sensor mas NAO ataca no vazio (sem posicao)")
         log("EXPLORAR x ATACAR: em EXPLORAR ele so anda, nao ataca nada; "
-            "so sai para ATACAR com inimigo confirmado; pausa 0,8 s "
-            "entre combos; HP < 35% foge para recuperar")
+            "so sai para ATACAR com inimigo confirmado (2 leituras "
+            "seguidas, trava 2,5 s); pausa 0,8 s entre combos; "
+            "HP < 35% foge para recuperar (60% contra chefe)")
         trazer_jogo()
         try:
             while True:
@@ -2252,6 +3349,12 @@ class IAVisual:
                 self.visao.dir_mov = self.mov.dir_atual
                 img = self.visao.capturar()
                 v = self.visao.analisar(img)
+                # MAPA (Joao, 07/12/2026 16:57): direcao mais aberta da
+                # tela (abertura) alimenta o explorar quando o rumo
+                # base esta bloqueado por setores punidos.
+                _abert = v.get("abertura") or []
+                if _abert:
+                    self.mov.rumo_abertura = _abert[0][1]
                 hp_raw = v["hp"]
                 v["hp_raw"] = hp_raw
                 self.hp_suave = 0.7 * self.hp_suave + 0.3 * hp_raw
@@ -2269,6 +3372,17 @@ class IAVisual:
 
                 # --- tempos ---
                 ms = (time.perf_counter() - t0) * 1000.0
+                # EQUIPAR: print antes/depois (Joao, 07/12/2026 16:35) —
+                # a confirmacao de que equipou e visual: salva o frame
+                # de cada passo EQUIPAR para comparar depois.
+                if rotulo.startswith("EQUIPAR"):
+                    try:
+                        arq = (MUSE / "ia-visual-poe2"
+                               / f"print-equipar-{agora_t:.0f}.jpg")
+                        arq.parent.mkdir(parents=True, exist_ok=True)
+                        cv2.imwrite(str(arq), img)
+                    except Exception:
+                        pass
                 self.tempos.append(ms)
                 if len(self.tempos) > 10000:
                     self.tempos = self.tempos[-5000:]
@@ -2297,6 +3411,7 @@ class IAVisual:
                     "ms_p95": ms_p95, "modo": self.modo.upper(),
                     "tempo": decorrido, "extra": extra,
                     "sabedoria": self.regra,
+                    "sensores": self.sensores_texto(v, agora_t),
                     "estado_acao": ("EXPLORAR" if self.em_explorar
                                     else "ATACAR"),
                 })
@@ -2321,6 +3436,8 @@ class IAVisual:
                                     if self.npc is not None else None),
                             "equipamento": {
                                 "item_unico": v.get("item_unico"),
+                                "equipar": {"tentativas": self.equip.n_equipar_tentativas,
+                                            "pendente": self.equip.equipar_pendente},
                                 "requisito_vermelho": bool(v.get("requisito_vermelho")),
                                 "painel_personagem": bool(v.get("painel_personagem")),
                                 "arvore_passiva": bool(v.get("arvore_passiva")),
@@ -2334,7 +3451,15 @@ class IAVisual:
                                           "saltos": self.mov.n_saltos,
                                           "recuos": self.mov.n_recuos},
                             "ataques": self.n_ataques, "frascos": self.n_frascos,
+                            "gpu_opencl": bool(self.visao.usar_gpu),
+                            "mouse_virtual": bool(getattr(self, "mouse", None)
+                                                 and self.mouse.ativo),
+                            "sensores": self.sensores_texto(v, agora_t),
                             "ataques_sem_inimigo": self.n_ataques_sem_inimigo,
+                            "revidar": self.n_revidar,
+                            "multi": self.n_inimigos,
+                            "ciclos_multi": self.n_multi,
+                            "trocas_inimigo": self.n_trocas_inimigo,
                             "pontos": self.calcular_pontos(),
                             "combo_barra": self.n_combo_barra,
                             "combo_movimento": self.n_combo_mov,
@@ -2355,7 +3480,8 @@ class IAVisual:
                                      if ini is not None else None))
                     log(f"estado HP={v['hp']*100:.0f}% mana={v['mana']*100:.0f}% "
                         f"acao={rotulo} ini={ini_log} ms={ms:.0f} media={ms_media:.0f} "
-                        f"sabedoria=[{self.regra}]")
+                        f"sabedoria=[{self.regra}] "
+                        f"sensores=[{self.sensores_texto(v, agora_t)}]")
 
                 # --- ritmo: meta ~100ms por decisao ---
                 gasto = (time.perf_counter() - t0)
@@ -2368,6 +3494,16 @@ class IAVisual:
         finally:
             zerar()
             self.overlay.fechar()
+            # PRINT DE FIM DE RODADA (07/12/2026 16:47): evidencia
+            # visual do estado final — o print por SSH sai preto, e
+            # o print-equipar so existe quando o EQUIPAR roda.
+            try:
+                if "img" in dir() and img is not None:
+                    cv2.imwrite(
+                        f"C:\\Users\\joaoluiz\\Muse\\ia-visual-poe2\\"
+                        f"print-ia-fim-{int(time.time())}.jpg", img)
+            except Exception:
+                pass
             self.salvar_resumo()
             log("IA VISUAL encerrada: " + (self.parou or "ok"))
 
@@ -2406,6 +3542,11 @@ class IAVisual:
                 "ms_max": round(srt[-1], 1) if n else 0,
                 "ataques": self.n_ataques,
                 "ataques_sem_inimigo": self.n_ataques_sem_inimigo,
+                "revidar": self.n_revidar,
+                "multi": self.n_inimigos,
+                "ciclos_multi": self.n_multi,
+                "equipar_tentativas": self.equip.n_equipar_tentativas,
+                "equipar_pendente": self.equip.equipar_pendente,
                 "pontos": self.calcular_pontos(),
                 "combo_barra": self.n_combo_barra,
                 "combo_movimento": self.n_combo_mov,
@@ -2429,25 +3570,33 @@ class IAVisual:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--modo", choices=["observar", "jogar"], default="observar")
-    ap.add_argument("--duracao", type=int, default=600)
-    ap.add_argument("--rumo", default="OSO")
+    ap.add_argument("--duracao", type=int, default=None,
+                    help="segundos da rodada (padrao: config geral.duracao_s)")
+    ap.add_argument("--rumo", default=None,
+                    help="rumo (ex.: OSO) ou 'x,y' (padrao: config geral.rumo)")
     ap.add_argument("--npc", default=None,
                     help="NPC para conversar (ex.: Zarka, Shambrin)")
     ap.add_argument("--npc-acao", choices=["conversar", "loja", "missao"],
                     default="conversar")
     args = ap.parse_args()
-    rumo = RUMOS.get(args.rumo.upper())
+    # CONFIG (Joao, 07/12/2026 16:55): rumo/duracao da config quando a
+    # linha de comando nao passa — a tarefa agendada passa --rumo OSO
+    # e --duracao 600, entao a CLI continua ganhando na pratica.
+    _cfg, _orig, _alt = carregar_config()
+    rumo_txt = args.rumo or _cfg["geral"].get("rumo", "OSO")
+    rumo = RUMOS.get(str(rumo_txt).upper())
     if rumo is None:
         try:
-            lx, ly = args.rumo.split(",")
+            lx, ly = str(rumo_txt).split(",")
             rumo = (int(lx), int(ly))
         except Exception:
             rumo = RUMOS["OSO"]
+    duracao = args.duracao or int(_cfg["geral"].get("duracao_s", 600))
     try:
         CONTROLE.write_text("RODANDO", encoding="utf-8")
     except Exception:
         pass
-    ia = IAVisual(args.modo, args.duracao, rumo,
+    ia = IAVisual(args.modo, duracao, rumo,
                   npc_nome=args.npc, npc_acao=args.npc_acao)
     ia.rodar()
 

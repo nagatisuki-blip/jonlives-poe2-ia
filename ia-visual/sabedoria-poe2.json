@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-07T11:32:09.127797-03:00",
+  "atualizado_em": "2026-12-07T17:15:00-03:00",
   "equipamento": {
     "comprar_com_ouro": [
       "anel de topazio com resistencia a raio + vida maxima (prioridade 1)",
@@ -147,7 +147,7 @@
     ],
     "prioridade_mapa": "icones com '+' no mapa dao bonus permanente — fazer 100% deles"
   },
-  "versao": 1,
+  "versao": 2,
   "unicos_ato2": [
     {
       "nome": "Pecado Original",
@@ -343,5 +343,37 @@
       "soquete de joia"
     ],
     "talentos_regra": "a IA LE e RECOMENDA, mas NAO aloca ponto sozinha: sem OCR ela nao le o nome do no com certeza — um ponto errado custa ouro para respeitar. Quando houver ponto disponivel, ela avisa no status e no log com a recomendacao."
+  },
+  "mapas": {
+    "vale_dos_titas": {
+      "descricao": "Terreno rochoso vermelho (nivel 23) com desfiladeiros e bolsos de pedra — a pedra vermelha confunde o detector de barra de inimigo (falso positivo corrigido: barra de verdade e fina, w 16-90, h 2-6, proporcao >= 4, preenchimento >= 0,55).",
+      "saida_keth": "Rumo OSO a partir da saida da Caravana/Gruta; seguir pela borda externa.",
+      "marcos": [
+        "rochas vermelhas (nao sao inimigos)",
+        "desfiladeiros de pedra (cantos que travam)",
+        "reliquias no altar (Ancient Vows)"
+      ],
+      "perigo": "Chefe Maraketh Renascido — rajadas de -20% a -30% de HP por tick; 7 mortes em 07/12/2026. Reengajar so com HP >= 70% e mana >= 30%."
+    },
+    "keth": {
+      "descricao": "Deserto (nivel 21), mapas procedurais — navegar por marcos, nao por coordenadas.",
+      "marcos": [
+        "poco com grande depressao",
+        "checkpoint + escadas",
+        "pedra pavimentada perto da entrada",
+        "ponte para plataforma no meio de arena em forma de lagrima (entrada da Cidade Perdida)",
+        "Venom Pit / Kabala no terco do meio",
+        "Shrine of Hotak perto do checkpoint",
+        "Abandoned Shrine dentro de predio intacto (bau: amuleto magico + ouro; emboscada de areia — limpar antes, nunca abrir cercado/sem frascos)"
+      ],
+      "rota_cidade_perdida": "Entrada no canto diagonalmente oposto ao Ponto de Rota — seguir pela borda externa da zona ate o canto oposto; o terreno muda de areia aberta para pedra pavimentada perto da entrada.",
+      "perigo": "NUNCA deixar o Darkmaister parado em Keth: inimigos rondam o checkpoint e matam parado, sem piloto nem pausa. Serpentes dao dano de raio/veneno — resistencia a raio em 1% e o ponto fraco.",
+      "depois": "Cidade Perdida -> Buried Shrines (entrada diretamente oposta a entrada da Cidade Perdida) -> Azarian -> Essencia da Agua -> falar com Zarka."
+    },
+    "navegacao_ia": {
+      "descricao": "A IA memoriza setores onde travou (grade de 120 px) e pune o setor por 60 s x numero de punicoes (max 300 s), persistindo entre rodadas em ia-visual-movimento.json.",
+      "fuga_canto": "1a travada: desvio 90 graus por 12 s; 2a: volta 180 graus por 10 s + salto LB; 3a: nova direcao 135 graus por 60 s + salto LB. Explorar usa o rumo da maior abertura (minimapa/visao) quando todos os rumos caem em setores punidos.",
+      "fonte": "aprendizado ao vivo 07/12/2026 — 10 travadas na rodada 16:22 e mortes em Keth"
+    }
   }
 }
