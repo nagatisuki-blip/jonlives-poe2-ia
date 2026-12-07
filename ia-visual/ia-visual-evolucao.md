@@ -255,3 +255,52 @@ Correções aplicadas na IA (14:10, sincronizado no PC):
 3) Detector de "pausado": faixa corrigida do topo (y95:145, que pegava o banner dourado da zona "A GRUTA DO TITÃ") para o texto real "JOGO PAUSADO" embaixo (y750:800, x600:850).
 4) Leitura do controle PARAR com utf-8-sig (o PowerShell grava com BOM e o PARAR era ignorado — foi o que aconteceu às 13:53).
 Detalhe de diagnóstico: print via SSH (CopyFromScreen) sai todo preto — o SSH não enxerga o desktop; o print real é via tarefa interativa MuseCapturarTela (muse-print.jpg). E o primeiro teste XInput em PowerShell deu zeros falsos por marshaling de struct ([ref] em struct copia o valor); a versão com a lógica toda em C# mostrou o estado real (idx0 ret=0, btn=4096 com A).
+
+## 07/12/2026 ~14:25 — SEM VARREDURA + EXPLORAR x ATACAR (Joao)
+- Pedido: "só deve ATACAR quando tiver inimigo de verdade" e "no modo JOGAR, coloque mais uma opção EXPLORAR — em EXPLORAR ele só anda/explora e NÃO ataca nada".
+- O que era: a varredura `EXPLORAR varredura Y` (Pancada Giratória enquanto andava, até 3 s depois de ver um inimigo, já sem ninguém na tela) era a única fonte de ataque no vazio; o combo Y→RB→X já só disparava com hostil confirmado (barra vermelha, dano no HP, aproximação agressiva).
+- Mudanças em `ia-visual-poe2.py`:
+  1) Varredura removida — em EXPLORAR só anda, nunca ataca.
+  2) Máquina de estados EXPLORAR ↔ ATACAR: `em_explorar` (True por padrão); hostil confirmado → ATACAR; sem hostil → EXPLORAR na hora, sem carência. Bloco de combate com trava `not em_explorar` + guarda que conta `n_ataques_sem_inimigo` (tem que ficar 0).
+  3) Rótulos no overlay: `ATACAR COMBO Y/RB/X`, `ATACAR APROXIMAR...`; em EXPLORAR a B1 mostra "▶ B1 Explorar/Atacar: EXPLORAR — só anda (sem ataques)". Status/resumo ganharam `estado_acao` e `ataques_sem_inimigo`.
+  4) Overlay alargado 400→470 px (os textos das barras eram cortados na borda).
+- Verificação ao vivo (rodada 14:31:50, Vale dos Titãs, pós-revive): log da rodada nova com 0x "varredura Y", 0x "ATAQUE BLOQUEADO", COMBOs amostrados só com fonte 'barra'; `ataques_sem_inimigo: 0`; print 14:33:29 mostra Ação "EXPLORAR andar" + B1 "EXPLORAR — só anda (sem a..." com HP 97,2% e mana 72,3%, sem inimigo por perto.
+- 3 barras de Ação (14:20): B1 Explorar/Atacar, B2 Desviar/Canto/Reavaliar, B3 Item único/Frasco/Recuperar — cada uma guarda a última ação do grupo; a do grupo ativo ganha "▶". Confirmadas no print 14:22 (B1 "ATACAR COMBO X Golpe", B2 "DESVIAR ANTECIPADO", B3 "—").
+- Morte no meio da validação: às 14:26:56 o Darkmaister morreu para o chefe Maraketh Renascido (rajadas -15%, -22%, -23% num tick; a IA recuou com LB+RT e bebeu frasco, mas não resistiu). Revive: o `MuseReviver` antigo FALHOU — ele pluga um SEGUNDO controle (índice 1) e o jogo só escuta o do feeder (índice 0). Novo `reviver-feeder.ps1` + tarefa `MuseReviverFeeder`: D-pad cima + A escritos em `controle-estado.txt`, aplicados pelo feeder — funcionou (vivo no Vale dos Titãs, vida/mana cheias, 14:31). Lição: revive sempre pelo feeder, nunca por segundo controle.
+- Observação (não corrigido): na rodada 14:20 a mana leu 0,0% com 64-73 frascos de mana em ~240 s — a leitura do orbe de mana ou o consumo do combo precisa ser investigada; após remover a varredura a mana voltou a 90,7% no início da rodada 14:25.
+
+## 07/12/2026 ~14:50 — MODO CHEFE (Joao: "Não é pra desviar dos chefes e sim aprimorar a batalha")
+- Mortes para o Maraketh Renascido no Vale dos Titãs: 14:26 (-15%, -22%, -23%/tick), 14:39 (-18%, HP 1% → 0), 14:43 (-12%, -37%, depois -93% num tick). Causa: após a rajada a IA só reposicionava 1,5 s e voltava a atacar — direto na próxima rajada.
+- Mudanças em `ia-visual-poe2.py` (sincronizado no PC 14:50:17, SHA-256 conferido):
+  1) Detecção de chefe na visão: barra larga vermelha no topo (y50-115, x420-1020), latch 3 s (`chefe_ativo`).
+  2) Após rajada >= 10% num tick: afastar 4 s com escudo (RT), sem atacar; só re-engaja com HP >= 70%; se HP < 70% e chefe ativo, estende +2 s (máx. 10 s).
+  3) Frasco mais cedo contra chefe ou hostil perto: vida aos 90% (antes 85%); frasco urgente logo após a rajada; supressão "3x sem efeito → 60 s" ignorada com HP < 50%.
+  4) Janela de ataque curta contra chefe: após 1 ciclo Y→RB→X, respirar 2 s de lado com escudo.
+  5) HP crítico < 25%: não para mais a rodada (só HP < 12% por > 10 s); foge com LB + RT + frasco no mesmo estado.
+  6) B2 do overlay passa a mostrar CHEFE/RAJADA/AFASTAR/RESPIRAR.
+- Testes headless com visão simulada: 13/13 passando (`/tmp/test_chefe.py`).
+- Rodada relight 14:50:25 (600 s): às 14:51:38 HP 97,2%, mana 74,6%, 121 ataques, 0 mortes, 311 desvios (acumulado — ver abaixo).
+
+## 07/12/2026 ~15:10 — ATAQUE SEM PARAR: causa raiz + correção + 4ª morte (Joao: "ele ainda fica atacando sem parar")
+- Prova do João (foto do overlay ~14:51): HP 97,2%, Mana 61,1%, Inimigo: NÃO, B1 EXPLORAR, Modo JOGAR 43 s, atq=69, desv=307. Ou seja: sem inimigo, em EXPLORAR, e mesmo assim 69 ataques em 43 s.
+- Causa raiz (confirmada no código + log): o portão de ataque aceitava "dano confirmado" e "aproximação agressiva" como inimigo. O orbe de HP tem ruído (±2-5%) que marcava "dano" sozinho, e o próprio golpe da IA criava "movimento" no anel de visão — o combo se auto-alimentava: movimento + ruído de HP = "hostil" = mais combo = mais movimento. `ataques_sem_inimigo` ficou 0 porque o guarda nunca via o caso (todo combo já entrava com hostil=True). O `desv=307` era acumulado do JSON (todas as rodadas do dia), não da rodada — enganou a leitura.
+- 4ª morte (14:53, mesma rodada 14:50): 20 s lutando com HP 13-30% no canto — o frasco curava (28% → 54%) mas o dano voltava; às 14:52:52 o PARAR E REAVALIAR parou ele 2 s parado no canto com HP 28%; rajada -12% às 14:52:58, HP 0% às 14:52:59, MORTO 14:53:00. O afastar de 4 s não salvou porque o HP já estava ~13% — faltava fugir PARA LONGE e recuperar antes de voltar.
+- Correções aplicadas (sincronizado no PC 15:04, SHA-256 2dda6504... conferido; 27/27 testes em `/tmp/test_chefe.py`):
+  1) Ataque SÓ com barra vermelha visível (ou, contra chefe, movimento perto com a barra do topo confirmando). Dano/aproximação agora só servem para DEFESA (recuo/frasco) — `v["ameaca"]` separado de `v["hostil"]`.
+  2) Pausa de 0,8 s entre combos (reposiciona de lado); contra chefe continua o respiro de 2 s.
+  3) RECUPERAR LONGE: HP < 35% corre para longe do inimigo (escudo + frasco, sem atacar) e só volta com HP >= 70% E 4 s sem dano.
+  4) PARAR E REAVALIAR nunca com HP < 50% ou em luta/chefe (a pausa de 2 s parado matou); sem condição, só desvia 90°/180°.
+  5) Fuga crítica: 1º tick salta LB, depois CORRE para trás com escudo (o salto sem mira caía no lugar).
+  6) Desvio antecipado fixa o rumo desviado por 6 s (antes voltava ao rumo OSO e batia na mesma parede em loop) e não zera mais o contador de travado; afastamento pós-rajada estendido para máx. 20 s.
+  7) Contadores do overlay (atq/desv/saltos) zerados por rodada; contadores novos `combo_barra` / `combo_movimento` no status/resumo (diagnóstico da fonte do combo).
+- Revive bloqueado 14:55-15:09: o João estava no PC usando o Chrome (GitHub) e o jogo perdia o foco — o trazer focava e ele clicava de volta; o revive via feeder só funciona com o jogo focado. O revive das 15:06:32 acabou funcionando (a rodada das 15:10 nasceu com ele vivo, HP 70% → 97%).
+- Relight 15:10:04 (600 s, código corrigido): às 15:10:28 HP 97,2%, mana 36,1%, atq=29, combo_barra=10, combo_movimento=0 (todos os combos com barra de verdade — correção confirmada ao vivo), desvios=0 (por rodada), 0 mortes. Print 15:10:59: vivo no Vale dos Titãs, HP 76,8%, mana 97,9%, B1 "ATACAR pausa entre combos", B2 "DESVIAR parede", cadáveres ao redor — andando e lutando. Rodada termina ~15:20:04.
+- ViGEmBus confirmado Xbox 360 (Joao, 15:02): feeder usa IOCTL XUSB, PLUGIN_TARGET Type=0 Xbox360, Vendor 0x045E, Product 0x028E; no PC o dispositivo aparece como "Xbox 360 Controller for Windows — OK"; o controle físico (Wireless Controller) está com Error = desativado, como deve ser. NÃO trocar de tipo: o jogo mostra "Xbox Controller #1" e a barra LT/LB/A/X/Y/B/RB/RT.
+- Pendente: empurrar as mudanças (modo chefe + ataque sem parar) para o GitHub (repo jonlives-poe2-ia) — decisão do agente principal.
+
+## 07/12/2026 ~15:15 — Vídeo do João: frame azul de 1 s no meio da luta
+- O João filmou o monitor (15 s, rodada 15:10): o Darkmaister vivo no Vale dos Titãs, andando e lutando, HP 97%, overlay saudável (atq 60 → 78, fr=2, desv=1, decisão ~65 ms). No segundo ~9 o mundo 3D ficou AZUL SÓLIDO por ~1 frame (UI intacta: overlay, orbes, missões) e voltou sozinho — falha transitória de render (device), não crash: o jogo não fechou, a IA não parou, o HP ficou 97%.
+- Achado no frame azul: o overlay mostrava "Inimigo: SIM 125px (barra)" numa tela sem inimigo nenhum — falso positivo da barra vermelha num frame sem mundo (fragmento vermelho da UI). A ação naquele instante era "DESVIAR parede" (não atacou), então não houve dano — mas é um furo no "só atacar com barra".
+- Correção (sincronizado no PC 15:15, SHA-256 2579cba7... conferido; vale na PRÓXIMA rodada — a atual segue com o módulo já carregado): guarda de frame anômalo em `Visao.analisar` — se > 50% do campo central for azul-dominante (B>120, B>R+40, B>G+40), marca `frame_anomalo` e zera inimigo/chefe/item único nesse tick (os orbes continuam válidos); log 1x por episódio ("FRAME ANOMALO: mundo azul/uniforme").
+- Testes: 31/31 passando (`/tmp/test_chefe.py` — 13 modo chefe + 14 ataque sem parar + 4 frame azul: azul = anômalo/sem inimigo/sem chefe; frame com barra vermelha = não-anômalo).
+- Estado ao vivo na hora do print (15:14, 270 s de rodada): HP 76,8% após "RAJADA CHEFE recuar" (o afastamento pós-rajada funcionando ao vivo), mana 97,9%, atq=328, combo_barra=117, combo_movimento=0, 0 mortes. Rodada 15:10 termina ~15:20:04 — religar depois pega o código novo.

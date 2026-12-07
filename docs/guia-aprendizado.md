@@ -886,3 +886,37 @@ Há um Livro de Especialização no inventário dele (visto pelo agente do anel)
 
 ### Recomendação
 Vale voltar ao Ato 1, mas NÃO no meio da ida para Keth — fazer depois, numa viagem rápida pelo Mapa do Deserto (Freythorn é nível 11, trivial no Nv. 27): Rei das Névoas (+30 Espírito), Sino do Corvo e Alaúde Perdido (+2 pontos cada), Beira (+10% gelo) e Candlemass (+20 vida). Recompensas permanentes, para sempre. Primeiro: usar o Livro de Especialização do inventário.
+
+## 07/12/2026 — PySC2 (Google DeepMind): técnicas de IA aprendidas
+
+João mandou o link https://github.com/google-deepmind/pysc2. Estudo completo em
+`~/workspace/poe2/pysc2-aprendizado.md`. Resumo: observação em camadas (nossa IA já
+faz por cor), máscara de ações válidas (= nosso EXPLORAR/ATACAR), agente scriptado
+antes de RL, recompensa por evento, mini-games de 1 habilidade, limite de APM
+(1 ação/decisão, pausa entre combos), replays (= nossos logs+prints). Não se aplica:
+API do jogo (PoE 2 não tem), treino RL pesado, acelerar o tempo. **Incorporado:**
+pontuação estilo PySC2 no `ia-visual-poe2.py` (`calcular_pontos()`: +1 golpe
+confirmado, -10 morte, -5 ataque sem inimigo, -1 travada, +10 sem morrer) — só
+avaliação, não muda decisões; ainda NÃO sincronizado para o PC (sincronizar na
+próxima rodada, com o jogo parado).
+
+## 07/12/2026 — PGX (sotetsuk): técnicas de IA aprendidas
+
+João mandou o link https://github.com/sotetsuk/pgx. Estudo completo em
+`~/workspace/poe2/pgx-aprendizado.md`. Resumo: simuladores de jogos em
+JAX (xadrez, Go, shogi, MinAtar) que rodam milhares de partidas em
+paralelo na GPU — 10 a 100x mais rápido. Técnicas: `legal_action_mask`
+(= nosso EXPLORAR/ATACAR, confirmado por segundo projeto),
+`terminated` vs `truncated` (por que o episódio acabou), recompensa
+por jogador com desconto -1 (morte vale muito mais que golpe), MinAtar
+com canais 10x10 por objeto (nossa versão por cor; falta canal de
+rastro/direção da rajada), AlphaZero self-play + MCTS e PPO (só depois
+de baseline + simulador — ordem certa é regra → baseline → RL),
+aleatoriedade com chave explícita (versionar a IA no resumo) e baseline
+pronto para comparar (guardar 2–3 rodadas de referência). Não se aplica:
+simulação em lote (não há simulador do PoE 2), self-play no jogo real,
+ações discretas pequenas (nosso movimento é analógico contínuo).
+**Incorporado:** campo `"termino"` no resumo da rodada
+(`terminated` = acabou por morte, `truncated` = 600 s vivo, `parado` =
+PARAR/erro) — só avaliação, não muda decisões; ainda NÃO sincronizado
+para o PC (sincronizar na próxima rodada, com o jogo parado).

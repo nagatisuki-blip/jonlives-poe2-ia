@@ -21,6 +21,26 @@ O QUE ELA DECIDE (maestro, separado da execucao):
   | RECUO (dano sem inimigo visivel)
   ATACAR (Y -> RB -> X, mira com analogico direito) | APROXIMAR | DESVIAR
   EXPLORAR (andar em varios angulos, variacao humana)
+  Estados no JOGAR (Joao, 07/12/2026): EXPLORAR (so anda, NAO ataca nada,
+  nem inimigo aparente) <-> ATACAR (so com inimigo CONFIRMADO: barra
+  vermelha, dano no HP, ou aproximacao agressiva). Sem varredura no vazio.
+MODO CHEFE (Joao, 07/12/2026 14:44 — nao desviar do chefe, aprimorar
+a batalha): a barra larga no topo da tela identifica o chefe; contra
+ele o frasco de vida sai aos 90% (85% normal), apos rajada >= 10% a
+IA fica 4 s afastada com escudo sem atacar (so volta com HP >= 70%),
+cada ciclo de combo Y->RB->X e seguido de 2 s de respiro de lado, e
+em HP critico ela foge com LB+RT+frasco em vez de parar a rodada.
+
+PONTUACAO PySC2 (07/12/2026 — licoes do google-deepmind/pysc2, ver
+~/workspace/poe2/pysc2-aprendizado.md): como no BaseAgent (reward
+acumulado) e nos mini-games (score por evento, ex. DefeatRoaches
++10 por abate / -1 por unidade perdida), a rodada ganha pontos
+puros de avaliacao — NAO mudam nenhuma decisao: +1 por golpe
+confirmado, -10 por morte, -5 por ataque sem inimigo (acao fora
+da mascara de acoes validas), -1 por travada, +10 se terminar
+sem morrer. Serve para comparar rodadas e medir se uma mudanca
+ajudou ou piorou, sem precisar de rede neural nem API do jogo
+(PoE 2 nao tem API — so visao de tela).
 
 OVERLAY: janela sempre no topo, canto superior esquerdo (nao cobre o centro),
 mostra HP%, mana%, inimigo + distancia, proxima acao e tempo de decisao (ms).
@@ -447,6 +467,24 @@ class Visao:
         out["sem_controle"] = bool(media_geral < 50 and branco > 0.03
                                    and not out["pausado"] and not out["dialogo"])
 
+        # --- frame anomalo (video do Joao, 07/12/2026 ~15:11) ---
+        # Por ~1 s o mundo 3D ficou AZUL SOLIDO (UI intacta) e voltou
+        # sozinho — falha de render. Naquele frame o detector de barra
+        # achou "Inimigo: SIM 125px (barra)" sem inimigo nenhum
+        # (fragmento vermelho da UI). Sem mundo, nao ha inimigo: ignora
+        # barra/movimento/chefe/item nesse tick. Os orbes (UI) continuam
+        # validos — so a deteccao de mundo e desligada.
+        out["frame_anomalo"] = False
+        try:
+            campo_f = img[150:700, 200:1200]
+            bf, gf, rf = (campo_f[:, :, 0].astype(int),
+                          campo_f[:, :, 1].astype(int),
+                          campo_f[:, :, 2].astype(int))
+            azul = float(np.mean((bf > 120) & (bf > rf + 40) & (bf > gf + 40)))
+            out["frame_anomalo"] = bool(azul > 0.5)
+        except Exception:
+            pass
+
         # --- inimigo por barra de vida vermelha (certeza alta) ---
         barra = None
         campo = img[80:700, 60:1380]
@@ -515,6 +553,28 @@ class Visao:
         out["inimigo_barra"] = barra is not None
         out["inimigo_mov"] = mov is not None
 
+        # --- chefe: barra de vida larga no topo (nome + HP do boss) ---
+        # O chefe (ex.: Maraketh Renascido) mostra uma barra vermelha
+        # larga e continua no topo central da tela. Detectar e o que
+        # liga o "modo chefe" da IA (frasco mais cedo, janela de
+        # ataque curta, afastamento longo apos rajada). Vermelho vivo
+        # (r>170) para nao confundir com o chao avermelhado do Vale.
+        out["chefe"] = False
+        try:
+            topo = img[50:115, 420:1020]
+            bt, gt, rt = (topo[:, :, 0].astype(int), topo[:, :, 1].astype(int),
+                          topo[:, :, 2].astype(int))
+            masc_chefe = (rt > 170) & (gt < 80) & (bt < 80)
+            frac_chefe = float(np.mean(masc_chefe))
+            largura_chefe = int(np.sum(np.any(masc_chefe, axis=0)))
+            out["chefe"] = bool(frac_chefe > 0.03 and largura_chefe > 250)
+        except Exception:
+            pass
+        # Frame anomalo: sem mundo, sem inimigo e sem chefe nesse tick.
+        if out["frame_anomalo"]:
+            out["inimigo"] = None
+            out["chefe"] = False
+
         # --- equipamentos: item unico no chao (nome laranja/dourado) ---
         # Unico = texto bege/laranja (magico e azul, raro e amarelo). Se
         # aparecer, a IA prioriza chegar perto e pegar.
@@ -548,6 +608,8 @@ class Visao:
                                          "dist": melhor_u[2]}
         except Exception:
             pass
+        if out["frame_anomalo"]:
+            out["item_unico"] = None
 
         # --- equipamentos: requisito em vermelho no tooltip ---
         # No tooltip, requisito (nivel/FOR/DES) em vermelho = nao cumpre.
@@ -670,7 +732,7 @@ class Overlay:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.geometry("400x290+8+8")
+        self.root.geometry("470x290+8+8")
         self.root.configure(bg="#101010")
         self.vars = {}
         # 3 BARRAS DE ACAO (Joao, 07/12/2026): cada barra mostra a ultima
@@ -728,12 +790,30 @@ class Overlay:
             else:
                 self.vars["inimigo"].set("Inimigo: não")
             self.vars["acao"].set(f"Ação: {d['acao']}")
+            # --- EXPLORAR como opcao ativa (Joao, 07/12/2026 14:23): em
+            # EXPLORAR a B1 mostra que ele so anda e nao ataca nada.
+            if d.get("estado_acao") == "EXPLORAR":
+                self.barras["b1"] = "EXPLORAR — só anda (sem ataques)"
+                self.vars["barra1"].set("▶ B1 Explorar/Atacar: "
+                                        "EXPLORAR — só anda (sem ataques)")
+                self.vars["barra2"].set("   B2 Desviar/Canto/Reavaliar: "
+                                        f"{self.barras['b2']}")
+                self.vars["barra3"].set("   B3 Item único/Frasco/Recuperar: "
+                                        f"{self.barras['b3']}")
+                self.vars["sabedoria"].set(f"Sabedoria: {d.get('sabedoria', '--')}")
+                self.vars["tempo"].set(
+                    f"Decisão: {d['ms']:.0f} ms  (média {d['ms_media']:.0f} ms | p95 {d['ms_p95']:.0f})")
+                self.vars["status"].set(
+                    f"Modo: {d['modo']}  •  {d['tempo']:.0f}s  •  {d['extra']}")
+                self.root.update_idletasks()
+                self.root.update()
+                return
             # --- 3 barras de acao: classifica a acao atual por grupo ---
             a = str(d['acao']).upper()
             grupo = None
             if any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO")):
                 grupo = "b3"
-            elif any(k in a for k in ("DESVIAR", "SAIR DO CANTO", "REAVALIAR", "RECUO", "FUGIR", "TRAVADO", "VOLTA 180", "DESVIO")):
+            elif any(k in a for k in ("DESVIAR", "SAIR DO CANTO", "REAVALIAR", "RECUO", "FUGIR", "TRAVADO", "VOLTA 180", "DESVIO", "CHEFE", "RAJADA", "AFASTAR", "RESPIRAR")):
                 grupo = "b2"
             elif any(k in a for k in ("EXPLORAR", "APROXIMAR", "ATACAR", "COMBO", "ANDAR", "PERSEGUIR", "IR ATE")):
                 grupo = "b1"
@@ -1252,6 +1332,14 @@ class IAVisual:
         self.sabedoria = carregar_sabedoria()
         self.regra = "sabedoria carregada"
         self.mov = Movimentacao(rumo)
+        # Contadores por rodada (Joao, 07/12/2026 14:52): o Movimentacao
+        # carrega os acumulados do JSON — o overlay mostrava desv=307
+        # numa rodada de 43 s e parecia que eram todos na rodada. Zerar
+        # aqui; o aprendizado (lado do desvio, setores punidos) fica no
+        # arquivo e nao depende dos contadores.
+        self.mov.n_desvios = 0
+        self.mov.n_saltos = 0
+        self.mov.n_recuos = 0
         # --- NPC (so quando --npc e passado; padrao desligado) ---
         self.npc = DialogoNPC(npc_nome, npc_acao) if npc_nome else None
         # --- equipamento/talentos (leitura por cor; nao equipa sozinho) ---
@@ -1309,6 +1397,31 @@ class IAVisual:
         self.ult_salto = 0.0
         self.ult_sweep = 0.0
         self.ult_inimigo_visto = 0.0
+        # --- EXPLORAR x ATACAR (Joao, 07/12/2026 14:23): maquina de estados
+        # explicita dentro do JOGAR. Em EXPLORAR ele SO anda/explora e NAO
+        # ataca nada, nem inimigo aparente. So sai de EXPLORAR para ATACAR
+        # com inimigo CONFIRMADO (barra vermelha, dano no HP, aproximacao
+        # agressiva); sem hostil, volta para EXPLORAR na hora, sem carencia.
+        self.em_explorar = True
+        self.ult_hostil_visto = 0.0
+        # --- CHEFE (Joao, 07/12/2026 14:44): nao desviar do chefe,
+        # aprimorar a batalha. Barra larga no topo = chefe ativo (latch
+        # 3 s). Apos rajada, afastar 4 s sem atacar (nao voltar em 1,5 s
+        # como antes — foi o que matou 3x). Janela de ataque curta: 1
+        # ciclo de combo e respirar 2 s de lado com escudo.
+        self.chefe_ativo = False
+        self.chefe_visto_ate = 0.0
+        self.ult_rajada = 0.0
+        self.afastar_chefe_ate = 0.0
+        self.frasco_urgente = False
+        # --- ATAQUE SEM PARAR (Joao, 07/12/2026 14:52): pausa entre
+        # combos (0,8 s) e contadores de diagnostico por fonte do combo.
+        self.prox_combo_ate = 0.0
+        self.n_combo_barra = 0
+        self.n_combo_mov = 0
+        # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56): HP < 35% foge
+        # para longe e so volta com HP >= 70% e 4 s sem dano.
+        self.recuperar_desde = None
         self.ult_jitter = 0.0
         self.jitter = (0, 0)
         self.dir_atual = rumo
@@ -1318,6 +1431,7 @@ class IAVisual:
         self.tempos = []
         self.n_decisoes = 0
         self.n_ataques = 0
+        self.n_ataques_sem_inimigo = 0  # tentativas de ataque sem inimigo confirmado (tem que ficar 0)
         self.n_frascos = 0
         self.n_recuos = 0
         self.n_desvios = 0
@@ -1604,23 +1718,57 @@ class IAVisual:
             self.regra = "leitura invalida (queda + mana zero) — aguardando"
             return ("LEITURA invalida — aguardando", (0, 0, 0, 0, 0, 0, 0), 500)
 
-        # hostilidade (para exibicao E combate): barra vermelha, dano no
-        # HP CONFIRMADO, ou aproximacao agressiva. Movimento sem isso NAO
-        # e inimigo (NPC, ave, jogador, objeto) — o overlay mostra
-        # "Inimigo: nao".
+        # frame anomalo: avisar 1x por episodio (throttle) — o mundo
+        # sumiu (azul solido), a IA ignora inimigos nesse tick.
+        if v.get("frame_anomalo"):
+            if not getattr(self, "_aviso_anomalo", False):
+                self._aviso_anomalo = True
+                log("FRAME ANOMALO: mundo azul/uniforme — sem inimigo nesse tick")
+        else:
+            self._aviso_anomalo = False
+
+        # --- MODO CHEFE: barra larga no topo = chefe (latch 3 s) ---
+        # O latch fica ANTES do calculo de hostilidade: contra chefe,
+        # movimento perto tambem vale como inimigo para ATACAR.
+        if v.get("chefe"):
+            self.chefe_ativo = True
+            self.chefe_visto_ate = agora_t
+        elif agora_t - self.chefe_visto_ate > 3.0:
+            self.chefe_ativo = False
+
+        # hostilidade PARA ATACAR: so barra vermelha visivel — ou,
+        # contra chefe, movimento perto (a barra do topo confirma o
+        # chefe). "Dano confirmado" e "aproximacao agressiva" NAO
+        # bastam para atacar (Joao, 07/12/2026 14:52): o orbe de HP
+        # tem ruido (+-2-5%) que marcava "dano" sozinho, e o proprio
+        # golpe da IA criava "movimento" no anel — o combo se
+        # auto-alimentava (69 ataques em 43 s com "Inimigo: nao" no
+        # overlay; atq=192 em 154 s na rodada das 14:50). Dano e
+        # aproximacao so servem para DEFESA (recuo/frasco) — ver
+        # v["ameaca"] abaixo. Sem barra, nao ataca: volta p/ EXPLORAR.
+        v["ameaca"] = bool(tomando_dano_confirmado
+                           or self.aproximacao_agressiva)
         v["hostil"] = bool(ini is not None and (
             ini.get("fonte") == "barra"
-            or tomando_dano_confirmado or self.aproximacao_agressiva))
+            or (self.chefe_ativo and ini.get("fonte") == "movimento"
+                and dist is not None and dist <= 250)))
+        # EXPLORAR x ATACAR: hostil confirmado -> ATACAR; senao EXPLORAR
+        # (so anda, nao ataca). Sem carencia: perdeu o hostil, volta ja.
+        # E o combo recomeca do zero (Y) no proximo inimigo.
+        if v["hostil"]:
+            self.ult_hostil_visto = agora_t
+            self.em_explorar = False
+        else:
+            self.em_explorar = True
+            self.combo_passo = 0
         # varredura Y so depois de um inimigo DE VERDADE (hostil) — nunca
         # atras de movimento nao hostil (NPC/ave na vila).
         if v["hostil"]:
             self.ult_inimigo_visto = agora_t
 
-        # inimigo de verdade (para a varredura Y): barra, ou movimento
-        # hostil (dano CONFIRMADO ou aproximacao agressiva) — nunca
-        # NPC/ave/objeto, e nunca 1 leitura isolada de dano (ruido).
-        if ini is not None and (ini.get("fonte") == "barra"
-                                or (tomando_dano_confirmado or self.aproximacao_agressiva)):
+        # inimigo de verdade: SO barra vermelha (a varredura Y foi
+        # removida, mas o registro fica coerente com o portao de ataque).
+        if ini is not None and ini.get("fonte") == "barra":
             self.ult_inimigo_real_visto = agora_t
 
         # --- SABEDORIA: rajada de chefe (Kabala mergulho / Azarian) ---
@@ -1628,16 +1776,31 @@ class IAVisual:
         # movimentacao escolhe a direcao) e depois reposicionar 1,5 s.
         # Aquecimento (5 s): a leitura pode ser transitoria (a tela
         # escurece ao abrir um dialogo) — ignorar rajadas nesse periodo.
+        # MODO CHEFE (07/12/2026 14:44, 3 mortes p/ Maraketh): o erro
+        # era voltar a atacar 1,5-2 s depois da rajada (log 14:43:34
+        # -37% -> 14:43:36 ATACAR COMBO X -> 14:43:37 -93% -> morto).
+        # Agora: afastar 4 s SEM atacar + frasco urgente; so re-engajar
+        # com HP >= 70% (o bloco CHEFE-afastar abaixo faz cumprir isso).
         if queda >= 0.099 and (agora_t - self.inicio) >= 5.0:
             if self.npc is not None and self.npc.ativo:
                 self.npc.abortar("rajada de chefe — sobrevivencia primeiro")
             dx, dy = self.mov.recuar(agora_t)
             self.recuo_ate = agora_t + 1.5
+            self.ult_rajada = agora_t
+            self.afastar_chefe_ate = agora_t + 4.0
+            self.frasco_urgente = True
             self.regra = "rajada de chefe (>=10% num tick) — LB+RT"
-            log(f"RAJADA CHEFE: -{queda*100:.0f}% num tick — recuando LB+RT")
+            log(f"RAJADA CHEFE: -{queda*100:.0f}% num tick — recuando LB+RT "
+                f"(afastado ate +4 s, frasco urgente)")
             return ("RAJADA CHEFE recuar", (dx, dy, 0, 0, LB, 0, 255), 500)
 
-        # --- critico: HP < 25% -> recuo + bloqueio; para se nao recuperar ---
+        # --- critico: HP < 25% -> recuo + bloqueio; fugir, nao parar ---
+        # MODO CHEFE (07/12/2026 14:44): o "CRITICO parar" antigo
+        # desligava a IA com HP < 30% por 5 s e deixava o Darkmaister
+        # PARADO no meio do chefe — morte certa. Agora ele continua
+        # fugindo (LB p/ tras + RT escudo + frasco D-pad cima no mesmo
+        # estado) ate recuperar; so para se HP < 12% por mais de 10 s
+        # (travado de verdade, sem recuperacao nenhuma).
         if hp < 0.25:
             if (agora_t - self.inicio) < 5.0:
                 # aquecimento: a leitura pode ser transitoria (a tela
@@ -1649,16 +1812,22 @@ class IAVisual:
                 self.critico_desde = agora_t
                 if self.npc is not None and self.npc.ativo:
                     self.npc.abortar("HP critico — sobrevivencia primeiro")
-                log(f"CRITICO HP={hp*100:.0f}%: LB para tras + RT")
+                log(f"CRITICO HP={hp*100:.0f}%: LB para tras + RT + frasco")
                 dx, dy = -self.mov.dir_atual[0], -self.mov.dir_atual[1]
-                return ("CRITICO recuar", (dx, dy, 0, 0, LB, 0, 0), 350)
-            if (agora_t - self.critico_desde) > 5.0 and hp < 0.30:
+                return ("CRITICO recuar", (dx, dy, 0, 0, LB | DPAD_CIMA, 0, 255), 400)
+            if hp < 0.12 and (agora_t - self.critico_desde) > 10.0:
                 self.parar(f"CRITICO sem recuperar (HP={hp*100:.0f}%)")
                 return ("CRITICO parar", (0, 0, 0, 0, 0, 0, 255), 500)
-            return ("CRITICO bloquear", (0, 0, 0, 0, 0, 0, 255), 300)
+            # FUGA DE VERDADE (Joao, 07/12/2026 14:56): o 1o tick ja deu
+            # o salto LB; ficar pulando LB todo tick nao afasta (o salto
+            # sem mira cai no lugar). Agora CORRE para tras com o escudo
+            # levantado + frasco — distancia de verdade do chefe.
+            dx, dy = -self.mov.dir_atual[0], -self.mov.dir_atual[1]
+            log(f"CRITICO fugir HP={hp*100:.0f}%: correndo p/ tras + RT + frasco")
+            return ("CRITICO fugir", (dx, dy, 0, 0, DPAD_CIMA, 0, 255), 400)
         self.critico_desde = None
 
-        # --- frascos (2 leituras seguidas, cooldown 2,5s) ---
+        # --- frascos (2 leituras seguidas, cooldown 1,0 s; 2,5 s p/ mana) ---
         # usa HP bruto (sem suavizacao): o HP suavizado atrasa e o frasco
         # saia tarde (ex.: 70% em vez de 85% na rodada observar)
         # GUARDA CONTRA SPAM (Vale dos Titas, 13:14): o HP ficou parado
@@ -1679,7 +1848,18 @@ class IAVisual:
                     self.frasco_suprimido_ate = agora_t + 60.0
                     log("FRASCO sem efeito 3x (HP nao subiu) — "
                         "suprimido por 60 s")
-        if hp_raw < 0.85:
+        # MODO CHEFE: contra chefe (ou hostil perto) o frasco de vida
+        # sai mais cedo, aos 90% em vez de 85% — contra rajadas de
+        # -15/-22% por tick, esperar 85% e tarde demais. E em emergencia
+        # (HP < 50%) a supressao por "3x sem efeito" e ignorada: morrer
+        # por nao beber e pior que o spam (que ja nao existe mais — o
+        # frasco agora e D-pad, nao tecla "1").
+        limiar_vida = 0.90 if (self.chefe_ativo
+                               or (v.get("hostil") and dist is not None
+                                   and dist <= 180)) else 0.85
+        if hp_raw >= limiar_vida:
+            self.frasco_urgente = False
+        if hp_raw < limiar_vida:
             self.cont_vida_baixa += 1
         else:
             self.cont_vida_baixa = 0
@@ -1687,8 +1867,11 @@ class IAVisual:
             self.cont_mana_baixa += 1
         else:
             self.cont_mana_baixa = 0
-        if self.cont_vida_baixa >= 2 and (agora_t - self.ult_frasco_vida) > 2.5 \
-                and agora_t >= self.frasco_suprimido_ate:
+        if (self.cont_vida_baixa >= 2
+                or (self.frasco_urgente and hp_raw < limiar_vida)) \
+                and (agora_t - self.ult_frasco_vida) > 1.0 \
+                and (agora_t >= self.frasco_suprimido_ate
+                     or hp_raw < 0.50):
             self.ult_frasco_vida = agora_t
             self.cont_vida_baixa = 0
             # nao reinicia a janela de avaliacao se ja houver uma
@@ -1714,6 +1897,58 @@ class IAVisual:
             self.n_frascos += 1
             log("frasco de mana (D-pad direita)")
             return ("FRASCO mana", (0, 0, 0, 0, DPAD_DIR, 0, 0), 300)
+
+        # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56): HP < 35% ---
+        # Causa da 4a morte (14:53): 20 s lutando com HP 13-30% — o
+        # frasco curava (28% -> 54%) mas o dano voltava, e ele ficou
+        # no canto trocando golpe ate a rajada final. Agora: HP < 35%
+        # CORRE para longe do inimigo (escudo levantado, frasco, SEM
+        # atacar) e so volta com HP >= 70% E 4 s sem dano. O frasco
+        # (bloco acima) continua podendo sair durante a fuga.
+        if self.recuperar_desde is None and hp < 0.35:
+            self.recuperar_desde = agora_t
+            log(f"RECUPERAR LONGE: HP={hp*100:.0f}% — fugindo para recuperar")
+        if self.recuperar_desde is not None:
+            if hp >= 0.70 and (agora_t - self.ult_dano) > 4.0:
+                log(f"RECUPERADO: HP={hp*100:.0f}% — voltando a luta")
+                self.recuperar_desde = None
+            else:
+                if ini is not None:
+                    edx, edy = CX - ini["x"], CY - ini["y"]
+                else:
+                    edx, edy = -self.mov.dir_atual[0], -self.mov.dir_atual[1]
+                mag = math.hypot(edx, edy) or 1.0
+                sx, sy = edx / mag, edy / mag
+                lx = int((sx - sy) / 2 * 18000)
+                ly = int((sx + sy) / 2 * 18000)
+                lx = max(-20000, min(20000, lx))
+                ly = max(-20000, min(20000, ly))
+                self.mov.dir_atual = (lx, ly)
+                self.regra = "HP baixo — fugindo para recuperar (sem atacar)"
+                return ("RECUPERAR LONGE fugir", (lx, ly, 0, 0, DPAD_CIMA, 0, 255), 300)
+
+        # --- MODO CHEFE: afastado apos rajada — sem atacar ---
+        # Apos uma rajada (>= 10% num tick) a IA ficava so 1,5 s
+        # reposicionando e voltava a atacar — o chefe batia de novo e
+        # matava (14:43: -37% -> ATACAR -> -93% -> morto). Agora fica
+        # 4 s afastado, de lado com o escudo levantado (RT), sem atacar.
+        # So volta a lutar com HP >= 70%; se o HP nao recuperar, o
+        # afastamento se estende (max. 20 s desde a rajada — depois
+        # disso, se HP >= 50%, re-engaja com cautela; abaixo de 35% o
+        # RECUPERAR LONGE assume).
+        # O frasco (bloco acima) continua podendo sair durante o
+        # afastamento — ele tem prioridade e retorna antes daqui.
+        if agora_t < self.afastar_chefe_ate \
+                and (agora_t - self.ult_rajada) <= 20.0:
+            if hp < 0.70 and self.chefe_ativo:
+                self.afastar_chefe_ate = max(self.afastar_chefe_ate,
+                                             agora_t + 2.0)
+            if hp < 0.50:
+                dx, dy = self.mov.recuar(agora_t)
+            else:
+                dx, dy = self.mov.reposicionar()
+            self.regra = "chefe: afastado apos rajada — escudo, sem atacar"
+            return ("CHEFE afastar RT", (dx, dy, 0, 0, 0, 0, 255), 300)
 
         # --- recuo: dano sem inimigo visivel (rajada de fora da tela) ---
         if tomando_dano and (ini is None or (dist is not None and dist > 420)):
@@ -1798,7 +2033,16 @@ class IAVisual:
                 self.ult_veer = agora_t
                 self.veer_ativo = True
                 self.veer_ate = agora_t + 1.5
-                self.travado_desde = None
+                # PAREDE DE VERDADE (Joao, 07/12/2026 14:56): o desvio
+                # so durava 1,5 s e o explorar voltava para o rumo base
+                # (OSO) — direto na mesma parede, em loop (o overlay
+                # mostrava desvios sem sair do lugar). Agora o rumo
+                # desviado vale por 6 s: o explorar continua nele em
+                # vez de voltar para a parede. E NAO zera mais o
+                # travado_desde aqui: se o desvio nao resolver, o
+                # contador de travado continua e escala p/ REAVALIAR.
+                self.mov.rumo_fuga = (nlx, nly)
+                self.mov.rumo_fuga_ate = agora_t + 6.0
                 self.mov.n_desvios += 1
                 self.regra = ("parede a frente — desvio antecipado 45° "
                               f"({'esquerda' if esquerda else 'direita'})")
@@ -1806,11 +2050,15 @@ class IAVisual:
                     f"desvio antecipado 45° "
                     f"{'esquerda' if esquerda else 'direita'}")
                 # perdido? 4 desvios antecipados em 15 s = sem rumo:
-                # PARA E REAVALIA em vez de ficar ziguezagueando.
+                # PARA E REAVALIA em vez de ficar ziguezagueando — MAS
+                # nunca parado no meio de luta ou com HP baixo (a
+                # pausa de 2 s parado matou na 4a morte: reavaliou no
+                # canto com HP 28%). Sem condicao, so desvia.
                 self.ult_veers.append(agora_t)
                 self.ult_veers = [t for t in self.ult_veers
                                   if agora_t - t < 15.0]
-                if len(self.ult_veers) >= 4:
+                if len(self.ult_veers) >= 4 and hp >= 0.50 \
+                        and not self.chefe_ativo and not v.get("hostil"):
                     r = self._iniciar_reavaliar(
                         v, agora_t, "4 desvios antecipados em 15 s")
                     if r is not None:
@@ -1829,8 +2077,11 @@ class IAVisual:
                 self.mov.registrar_travada(self.mov.dir_atual, agora_t)
                 # 3a travada seguida = canto sem saida: PARAR E REAVALIAR
                 # (para, le as direcoes, escolhe rumo novo) em vez de so
-                # girar o rumo e bater de novo.
-                if self.mov.travadas_seguidas >= 2:
+                # girar o rumo e bater de novo — MAS nunca com HP baixo
+                # ou em luta (a pausa de 2 s parado no canto matou na
+                # 4a morte). Sem condicao, desvia 90°/180° e segue.
+                if self.mov.travadas_seguidas >= 2 and hp >= 0.50 \
+                        and not self.chefe_ativo and not v.get("hostil"):
                     r = self._iniciar_reavaliar(
                         v, agora_t, "3a travada seguida no canto")
                     if r is not None:
@@ -1862,8 +2113,10 @@ class IAVisual:
                 rot = "DESVIAR parede"
             return (rot, (dx, dy, 0, 0, 0, 0, 0), 200)
 
-        # --- combate (so no modo jogar) ---
-        if self.modo == "jogar" and ini is not None and dist is not None:
+        # --- combate (so no modo jogar, so no estado ATACAR) ---
+        # Em EXPLORAR este bloco nem e alcancado: ele so anda/explora.
+        if (self.modo == "jogar" and ini is not None and dist is not None
+                and not self.em_explorar):
             # se um salto foi usado, conferir se ele aproximou (aprendizado)
             if self.mov.salto_pendente:
                 self.mov.registrar_salto(dist)
@@ -1872,53 +2125,91 @@ class IAVisual:
             dd = max(1.0, dist)
             rx, ry = int(dx / dd * 20000), int(dy / dd * 20000)
             lx, ly = int(dx / dd * 18000), int(dy / dd * 18000)
-            # SABEDORIA (Joao): so e inimigo quem ATACA — barra vermelha,
-            # OU dano no HP, OU aproximacao agressiva. Movimento sem dano
-            # e sem aproximacao (NPC, ave, jogador, objeto) NAO e inimigo:
-            # nao ataca e nem anda atras — ignora e explora.
+            # SABEDORIA (Joao): so e inimigo quem ATACA — barra vermelha
+            # visivel (ou, contra chefe, movimento perto com a barra do
+            # topo). Movimento sem barra NAO e inimigo: nao ataca e nem
+            # anda atras — ignora e explora. (O portao real esta no
+            # calculo de v["hostil"] acima; aqui so reforcado.)
             hostil = bool(v.get("hostil"))
             if ini.get("fonte") == "movimento" and not hostil:
                 self.regra = "movimento sem ataque — nao e inimigo, ignora"
                 # cai para o explorar abaixo (nao retorna aqui)
             elif dist <= 180:
-                # combo Y -> RB -> X com estado: cada novo inimigo comeca
-                # no Y (Pancada prepara o atordoamento, Esmaga detona).
-                self.n_ataques += 1
-                passo = self.combo_passo % 3
-                self.combo_passo += 1
-                if passo == 0:
-                    self.regra = "combo Y→RB: Pancada prepara atordoamento"
-                    return ("COMBO Y Pancada", (lx, ly, rx, ry, Y, 0, 0), 220)
-                if passo == 1:
-                    self.regra = "combo Y→RB: Esmaga detona o atordoamento"
-                    return ("COMBO RB Esmaga", (lx, ly, rx, ry, RB, 0, 0), 220)
-                self.regra = "combo Y→RB→X: Golpe limpa o resto"
-                return ("COMBO X Golpe", (lx, ly, rx, ry, X, 0, 0), 220)
+                # TRAVA (Joao, 07/12/2026 14:22): sem hostil confirmado
+                # (barra vermelha) NAO ataca — conta como tentativa
+                # bloqueada e cai no explorar.
+                if not hostil:
+                    self.n_ataques_sem_inimigo += 1
+                    log("ATAQUE BLOQUEADO sem inimigo confirmado "
+                        f"(fonte={ini.get('fonte')})")
+                elif agora_t < self.prox_combo_ate:
+                    # PAUSA ENTRE COMBOS (Joao, 07/12/2026 14:52): apos
+                    # 1 ciclo Y->RB->X, 0,8 s sem atacar — reposiciona
+                    # de lado. Sem isso o combo repetia sem parar
+                    # (1,7 ataque/s com "Inimigo: nao" no overlay).
+                    # Contra chefe a pausa e maior (respiro 2 s, ver X).
+                    dx2, dy2 = self.mov.reposicionar()
+                    self.regra = "pausa entre combos — reposicionando"
+                    return ("ATACAR pausa entre combos",
+                            (dx2, dy2, 0, 0, 0, 0, 0), 200)
+                else:
+                    # combo Y -> RB -> X com estado: cada novo inimigo comeca
+                    # no Y (Pancada prepara o atordoamento, Esmaga detona).
+                    self.n_ataques += 1
+                    passo = self.combo_passo % 3
+                    self.combo_passo += 1
+                    if passo == 0:
+                        # diagnostico: o que disparou o combo — barra ou
+                        # movimento (chefe)? Aparece no status/resumo.
+                        if ini.get("fonte") == "barra":
+                            self.n_combo_barra += 1
+                        else:
+                            self.n_combo_mov += 1
+                        self.regra = "combo Y→RB: Pancada prepara atordoamento"
+                        return ("ATACAR COMBO Y Pancada", (lx, ly, rx, ry, Y, 0, 0), 220)
+                    if passo == 1:
+                        self.regra = "combo Y→RB: Esmaga detona o atordoamento"
+                        return ("ATACAR COMBO RB Esmaga", (lx, ly, rx, ry, RB, 0, 0), 220)
+                    self.regra = "combo Y→RB→X: Golpe limpa o resto"
+                    # Pausa pos-ciclo: 0,8 s sem atacar.
+                    self.prox_combo_ate = agora_t + 0.8
+                    # MODO CHEFE: janela de ataque curta — 1 ciclo de
+                    # combo e respirar 2 s de lado com escudo, em vez de
+                    # ficar parado trocando golpe com o chefe (o proximo
+                    # telegrafado dele vem logo depois do nosso Golpe).
+                    if self.chefe_ativo:
+                        self.afastar_chefe_ate = agora_t + 2.0
+                        self.ult_rajada = agora_t
+                        log("CHEFE: ciclo de combo completo — respirar 2 s")
+                    return ("ATACAR COMBO X Golpe", (lx, ly, rx, ry, X, 0, 0), 220)
             else:
                 # inimigo hostil longe: aproximar (salto se > 350px)
                 lx, ly, rx, ry, salto = self.mov.aproximar(ini, agora_t)
                 if salto:
                     self.mov.salto_pendente = True
                     self.regra = "aproximar com Salto Impactante (LB)"
-                    return ("APROXIMAR LB salto", (lx, ly, rx, ry, LB, 0, 0), 350)
+                    return ("ATACAR APROXIMAR LB salto", (lx, ly, rx, ry, LB, 0, 0), 350)
                 self.dir_atual = (lx, ly)
-                return ("APROXIMAR andar", (lx, ly, rx, ry, 0, 0, 0), 200)
+                return ("ATACAR APROXIMAR andar", (lx, ly, rx, ry, 0, 0, 0), 200)
 
         # --- explorar: andar no rumo (modulo de movimentacao, aprende) ---
         lx, ly = self.mov.explorar(agora_t)
         self.dir_atual = (lx, ly)
-        # varredura com Y enquanto anda (so jogar, mana de sobra, sem suspeita
-        # de parede, e so se viu inimigo DE VERDADE nos ultimos 3s — nunca
-        # por movimento de NPC/ave/objeto)
-        if (self.modo == "jogar" and mana > 0.40 and bd is not None and bd >= 8.0
-                and (agora_t - self.ult_sweep) > 1.0
-                and (agora_t - self.ult_inimigo_real_visto) < 3.0):
-            self.ult_sweep = agora_t
-            return ("EXPLORAR varredura Y", (lx, ly, 0, 0, Y, 0, 0), 220)
+        # SEM VARREDURA (Joao, 07/12/2026 14:22): atacar SO com inimigo
+        # de verdade — barra vermelha, dano confirmado no HP, ou
+        # aproximacao agressiva. A varredura Y enquanto andava (ate 3 s
+        # depois de ver um inimigo, ja sem ninguem na tela) gastava mana
+        # e batia no vazio — removida. Andar/explorar continua, atacar nao.
         return ("EXPLORAR andar", (lx, ly, 0, 0, 0, 0, 0), 200)
 
     def rodar(self):
         log(f"IA VISUAL iniciada modo={self.modo} duracao={self.duracao}s rumo={self.rumo_base}")
+        log("SEM VARREDURA: ataques SO com barra vermelha visivel "
+            "(ou chefe no topo + movimento perto); dano/aproximacao "
+            "so servem para defesa, nao para atacar")
+        log("EXPLORAR x ATACAR: em EXPLORAR ele so anda, nao ataca nada; "
+            "so sai para ATACAR com inimigo confirmado; pausa 0,8 s "
+            "entre combos; HP < 35% foge para recuperar")
         trazer_jogo()
         try:
             while True:
@@ -1998,6 +2289,8 @@ class IAVisual:
                     "ms_p95": ms_p95, "modo": self.modo.upper(),
                     "tempo": decorrido, "extra": extra,
                     "sabedoria": self.regra,
+                    "estado_acao": ("EXPLORAR" if self.em_explorar
+                                    else "ATACAR"),
                 })
                 if agora_t - self.ult_status > 1.0:
                     self.ult_status = agora_t
@@ -2033,6 +2326,12 @@ class IAVisual:
                                           "saltos": self.mov.n_saltos,
                                           "recuos": self.mov.n_recuos},
                             "ataques": self.n_ataques, "frascos": self.n_frascos,
+                            "ataques_sem_inimigo": self.n_ataques_sem_inimigo,
+                            "pontos": self.calcular_pontos(),
+                            "combo_barra": self.n_combo_barra,
+                            "combo_movimento": self.n_combo_mov,
+                            "estado_acao": ("EXPLORAR" if self.em_explorar
+                                            else "ATACAR"),
                             "recuos": self.n_recuos, "desvios": self.mov.n_desvios,
                             "travadas": self.travadas, "mortes": self.mortes,
                             "hp_min": round(self.hp_min * 100, 1),
@@ -2064,13 +2363,33 @@ class IAVisual:
             self.salvar_resumo()
             log("IA VISUAL encerrada: " + (self.parou or "ok"))
 
+    def calcular_pontos(self):
+        """Pontuacao estilo PySC2 (mini-games): so avaliacao, nao decide
+        nada. +1/golpe confirmado, -10/morte, -5/ataque sem inimigo
+        (fora da mascara), -1/travada, +10 se terminar sem morrer."""
+        pts = (self.n_ataques * 1 - self.mortes * 10
+               - self.n_ataques_sem_inimigo * 5 - self.travadas * 1
+               + (10 if self.mortes == 0 else 0))
+        return pts
+
     def salvar_resumo(self):
         try:
             srt = sorted(self.tempos)
             n = len(srt)
+            # --- PGX (07/12/2026): terminated x truncated. Episodio que
+            # termina por morte = terminated; por tempo esgotado =
+            # truncated; por PARAR/erro = parado. So avaliacao, nao
+            # muda nenhuma decisao (o +10 de sobreviver ja existia).
+            if self.mortes > 0:
+                termino = "terminated"  # morte
+            elif "tempo maximo" in (self.parou or ""):
+                termino = "truncated"  # 600 s esgotados, vivo
+            else:
+                termino = "parado"
             resumo = {
                 "modo": self.modo,
                 "duracao_s": round(time.time() - self.inicio, 1),
+                "termino": termino,
                 "parou": self.parou,
                 "decisoes": self.n_decisoes,
                 "ms_media": round(sum(srt) / n, 1) if n else 0,
@@ -2078,6 +2397,11 @@ class IAVisual:
                 "ms_p95": round(srt[int(n * 0.95)], 1) if n else 0,
                 "ms_max": round(srt[-1], 1) if n else 0,
                 "ataques": self.n_ataques,
+                "ataques_sem_inimigo": self.n_ataques_sem_inimigo,
+                "pontos": self.calcular_pontos(),
+                "combo_barra": self.n_combo_barra,
+                "combo_movimento": self.n_combo_mov,
+                "estado_acao": ("EXPLORAR" if self.em_explorar else "ATACAR"),
                 "frascos": self.n_frascos,
                 "recuos": self.n_recuos,
                 "desvios": self.mov.n_desvios,
