@@ -123,7 +123,7 @@ def visao_inv(hp=0.97, ini=None, inv=False, cel=None, req=False, tela_pausa=Fals
     return visao(hp=hp, ini=ini, inv=inv, cel=cel, req=req, tela_pausa=tela_pausa, dialogo=dialogo)
 
 
-INI = {"x": 750.0, "y": 450.0, "dist": 100.0, "fonte": "barra"}
+INI = {"x": 890.0, "y": 450.0, "dist": 170.0, "fonte": "barra"}
 ITEM = {"x": 800.0, "y": 450.0, "dist": 100.0}
 
 # ---- 1) validar_barra_inimigo: pedra (medido nos prints) x barra real ----
@@ -383,7 +383,7 @@ ia.chefe_ativo = True
 v = visao(hp=0.30, mana=0.20, ini=INI, chefe=True, parede=True,
           item={"x": 800.0, "y": 450.0, "dist": 178.0}, hostil=True)
 s = ia.sensores_texto(v, time.time())
-check("sensores: inimigo SIM com distancia", "INI SIM 100px" in s, s)
+check("sensores: inimigo SIM com distancia", "INI SIM 170px" in s, s)
 check("sensores: rajada -22%", "RAJ -22%" in s, s)
 check("sensores: parede SIM", "PAR SIM" in s, s)
 check("sensores: item 178px", "ITM 178px" in s, s)
@@ -477,19 +477,22 @@ check("chefe: mascara vazia = 0", mod.max_corrida_horizontal(_np.zeros((10, 10),
 # ---- 17) multi-inimigo: mira no grupo, AoE rapido ----
 BAR2 = {"x": 850.0, "y": 350.0, "dist": 141.0, "fonte": "barra"}
 ia = nova_ia()
-ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
-r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
-check("multi: ativo com 3 barras", ia.multi_ativo and ia.n_inimigos == 3, ia.n_inimigos)
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))
+check("multi: ativo com 2 barras", ia.multi_ativo and ia.n_inimigos == 2, ia.n_inimigos)
 check("multi: mira no centro do grupo (nao no mais proximo)",
-      r[0].startswith("ATACAR COMBO") and r[1][0] < 18000 and r[1][1] < 0,
+      (r[0].startswith("ATACAR COMBO") or r[0].startswith("ATACAR INIMIGO MUITO PRÓXIMO"))
+      and r[1][0] < 18000 and r[1][1] < 0,
       (r[0], r[1][:2]))
-s = ia.sensores_texto(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)), time.time())
-check("multi: sensores mostram MUL 3", "MUL 3" in s, s)
+s = ia.sensores_texto(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)), time.time())
+check("multi: sensores mostram MUL 2", "MUL 2" in s, s)
 # primeiro Y ate 250 px quando multi (sozinho so ate 180 px)
 ia = nova_ia()
 LONGE = {"x": 920.0, "y": 450.0, "dist": 200.0, "fonte": "barra"}
-ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=3, grupo_xy=(920.0, 450.0)))
-r = ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=3, grupo_xy=(920.0, 450.0)))
+MP = {"x": 850.0, "y": 450.0, "dist": 130.0, "fonte": "barra"}  # muito proximo (<= 150)
+NR = {"x": 880.0, "y": 450.0, "dist": 160.0, "fonte": "barra"}  # normal (> 150)
+ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=2, grupo_xy=(920.0, 450.0)))
+r = ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=2, grupo_xy=(920.0, 450.0)))
 check("multi: Y sai a 200 px (grupo)", r[0] == "ATACAR COMBO Y Pancada", r[0])
 ia = nova_ia()
 ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=1, grupo_xy=None))
@@ -497,11 +500,11 @@ r = ia.decidir(visao(hp=0.97, ini=LONGE, n_barras=1, grupo_xy=None))
 check("sozinho: a 200 px so aproxima (nao ataca)", "APROXIMAR" in r[0], r[0])
 # pausa entre combos: 0,3 s multi vs 0,8 s sozinho
 ia = nova_ia()
-ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
-ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))  # Y
-ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))  # RB
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))  # Y
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))  # RB
 _t = time.time()
-ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))  # X
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))  # X
 check("multi: pausa pos-ciclo 0,3 s", abs((ia.prox_combo_ate - _t) - 0.3) < 0.15, round(ia.prox_combo_ate - _t, 2))
 check("multi: ciclo contado", ia.n_multi == 1, ia.n_multi)
 ia = nova_ia()
@@ -511,6 +514,73 @@ ia.decidir(visao(hp=0.97, ini=INI))  # RB
 _t = time.time()
 ia.decidir(visao(hp=0.97, ini=INI))  # X
 check("sozinho: pausa pos-ciclo 0,8 s", abs((ia.prox_combo_ate - _t) - 0.8) < 0.15, round(ia.prox_combo_ate - _t, 2))
+
+# ---- 18) B5 Rolar e Atacar (3+ inimigos) ----
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
+check("B5: com 3 inimigos comeca rolando", r[0] == "B5 ROLAR reposicionar", r[0])
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
+check("B5: depois do rolar vem o Y em area", r[0] == "B5 ATACAR Y Pancada", r[0])
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
+check("B5: depois do Y vem o RB em area", r[0] == "B5 ATACAR RB Esmaga", r[0])
+check("B5: ciclo completo contado", ia.n_b5 == 1, ia.n_b5)
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=3, grupo_xy=(800.0, 400.0)))
+check("B5: ciclo recomeca rolando", r[0] == "B5 ROLAR reposicionar", r[0])
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))
+r = ia.decidir(visao(hp=0.97, ini=INI, n_barras=2, grupo_xy=(800.0, 400.0)))
+check("B5: com 2 inimigos nao dispara (combo normal)", r[0].startswith("ATACAR") and "B5" not in r[0], r[0])
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=None, n_barras=0, grupo_xy=None))
+r = ia.decidir(visao(hp=0.97, ini=None, n_barras=0, grupo_xy=None))
+check("B5: sem inimigo nao dispara", "B5" not in r[0], r[0])
+# overlay: B5 classifica na barra certa (antes cairia na B4 por "ATACAR")
+ov = mod.Overlay()
+d = {"hp": 0.97, "mana": 0.9, "acao": "B5 ATACAR Y Pancada", "estado_acao": "ATACAR",
+     "sensores": "INI SIM 100px | RAJ — | PAR nao | ITM nao | HP ok | MN ok | CHF nao",
+     "sabedoria": "teste", "ms": 70.0, "ms_media": 70.0, "ms_p95": 80.0,
+     "modo": "jogar", "tempo": 10.0, "extra": "atq=1"}
+ov.atualizar(d)
+check("B5: overlay guarda na barra B5", ov.barras["b5"] == "B5 ATACAR Y Pancada", ov.barras["b5"])
+check("B5: overlay marca a B5 (seta)", ov.vars["barra5"].get().startswith("▶ B5 Rolar e Atacar"), "barra5 marcada")
+check("B5: B4 nao rouba a acao", ov.barras["b4"] == "—", ov.barras["b4"])
+d2 = dict(d, acao="ATACAR COMBO Y Pancada")
+ov.atualizar(d2)
+check("B5: combo normal continua na B4", ov.barras["b4"] == "ATACAR COMBO Y Pancada", ov.barras["b4"])
+
+# ---- 19) B4 ATACAR INIMIGO MUITO PROXIMO (colado, sem esperar) ----
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))
+r = ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))
+check("B4: inimigo colado mostra MUITO PROXIMO", r[0].startswith("ATACAR INIMIGO MUITO PRÓXIMO"), r[0])
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))
+r = ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))
+check("B4: a 160 px e combo normal", r[0] == "ATACAR COMBO Y Pancada", r[0])
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))
+ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))  # Y
+ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))  # RB
+ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))  # X (poe a pausa 0,8 s)
+r = ia.decidir(visao(hp=0.97, ini=MP, n_barras=1))
+check("B4: colado ignora a pausa e ataca na hora", r[0].startswith("ATACAR INIMIGO MUITO PRÓXIMO"), r[0])
+ia = nova_ia()
+ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))
+ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))  # Y
+ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))  # RB
+ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))  # X (poe a pausa 0,8 s)
+r = ia.decidir(visao(hp=0.97, ini=NR, n_barras=1))
+check("B4: a 160 px a pausa ainda vale (reposiciona)", r[0] == "ATACAR pausa entre combos", r[0])
+# overlay: o rotulo cai na B4
+ov = mod.Overlay()
+d = {"hp": 0.97, "mana": 0.9, "acao": "ATACAR INIMIGO MUITO PRÓXIMO Y Pancada", "estado_acao": "ATACAR",
+     "sensores": "INI SIM 130px | RAJ — | PAR nao | ITM nao | HP ok | MN ok | CHF nao",
+     "sabedoria": "teste", "ms": 70.0, "ms_media": 70.0, "ms_p95": 80.0,
+     "modo": "jogar", "tempo": 10.0, "extra": "atq=1"}
+ov.atualizar(d)
+check("B4: overlay guarda MUITO PROXIMO na B4", ov.barras["b4"] == "ATACAR INIMIGO MUITO PRÓXIMO Y Pancada", ov.barras["b4"])
+check("B4: overlay mostra seta na B4", ov.vars["barra4"].get().startswith("▶ B4 Atacar"), "barra4 marcada")
 
 print()
 print("FALHAS:", fails if fails else "nenhuma")

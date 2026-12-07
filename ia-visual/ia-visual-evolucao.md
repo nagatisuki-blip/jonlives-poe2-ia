@@ -359,3 +359,42 @@ Detalhe de diagnóstico: print via SSH (CopyFromScreen) sai todo preto — o SSH
 - **Testes:** `test_novo.py` recriado (o /tmp foi limpo) — **88/88 passando local e no PC** (barra/pedra, estabilidade, fuga, REVIDAR, foco, equipar incl. View→mapa→tecla I→mouse, pickup, config, frascos, parede 2 frames, sensores, mouse, mapa, hp_min, latência em ticks, janela de chefe, detector de chefe, multi-inimigo). `test_chefe.py` (cv2 real) segue pendente de rodar no PC.
 - **Verificação ao vivo (rodada 17:26, código novo, SHA-256 75b76fe2... conferido):** aos 130 s HP 97,2%, mana 97,9%, **atq=51** (era 0), 17 ciclos de combo, **CHF SIM** (chefe "Espreitador das Dunas" no print), "CHEFE: ciclo de combo completo — respirar 2 s" repetido no log (janela funcionando), REVIDAR ao vivo às 17:29:19, **0 mortes**, frascos 0, travadas 2 (2ª com 180° + LB), desvios 12, trocas_inimigo 5, ataques_sem_inimigo 0, ms_media 79,6/p95 85,6. Print 17:29:20: overlay 600 px com sensores inteiros, B4 "REVIDAR COMBO X Golpe". hp_min 5,6% no status — leitura transitória no início (nenhuma linha de estado da rodada mostra HP abaixo de 91%). Multi-inimigo testado, ainda sem verificação ao vivo (nenhum grupo com ≥ 2 barras apareceu até 150 s).
 - Sincronizado no PC (SHA-256 75b76fe2ddeff9aa04cc48d90f0380a6b69f8508e5b6936d7aeb1fa9c0e3a33c conferido) e testes no PC passando. Rodada 17:26 segue rodando (600 s, termina ~17:36:50) — NÃO parar para verificar.
+
+## 07/12/2026 17:32–17:43 — B5 Rolar e Atacar + B4 Inimigo Muito Próximo
+
+- **B5 ROLAR E ATACAR (João, 17:32):** com 3+ inimigos confirmados, o ciclo é
+  rolar (reposicionar de lado, 200 ms) → Y Pancada Giratória (área) → RB
+  Esmaga-Ossos (área) → rolar de novo. Não usa o combo_passo (não desalinha
+  o combo normal); usa a mesma trava de foco do combo. Só começa sem combo
+  em andamento; no meio do ciclo continua mesmo sob dano (o Y/RB do B5 já é
+  a resposta). Limiar editável: `combo.b5_min_inimigos` (padrão 3, 2–5).
+  Overlay ganhou a linha B5 (janela 600x328) e `status.json` o campo
+  `ciclos_b5`. Classificador da B5 é checado antes da B4 ("B5 ATACAR Y"
+  contém "ATACAR").
+- **B4 ATACAR INIMIGO MUITO PRÓXIMO (João, 17:36):** com o inimigo colado
+  (dist ≤ `combo.dist_muito_proximo_px` = 150 px, editável 80–250), o B4
+  ataca na hora pulando a pausa entre combos e o rótulo aparece explícito
+  no overlay: "ATACAR INIMIGO MUITO PRÓXIMO Y/RB/X". A 160 px continua o
+  combo normal com a pausa de 0,8 s.
+- **Testes:** 105/105 passam local e no PC (antes 88; +11 B5, +6 B4 muito
+  próximo). Correções no caminho: o teste do PC quebrava com o caractere
+  "▶" no console cp1252 (trocado por texto ASCII); o INI de teste estava a
+  100 px e virou "muito próximo" — movido para 170 px.
+- **Rodada 17:26 (código anterior):** 152 ataques, 0 mortes, HP final 98%,
+  REVIDAR 1x — a janela de ataque do chefe segurou. Travadas 10 na rodada
+  (o desvio funciona — 25 desvios, 6 saltos — mas o terreno rochoso
+  continua prendendo; punição de setor escalando).
+- **10ª morte do dia (17:39:32):** o Darkmaister morreu parado entre as
+  rodadas (17:36:50–17:39:29 sem piloto): estava com HP 70% quando a nova
+  rodada começou e zerou em 2 s. Regra reforçada: nunca deixar parado sem
+  piloto no Vale dos Titãs. Reviver (D-pad BAIXO + A) precisou de 2
+  tentativas desta vez (a 1ª não pegou; a 2ª reviveu no checkpoint).
+- **Ao vivo, rodada 17:41 (PID 3248, código B5 + muito próximo):** aos 44 s
+  o status já mostrava `acao = "ATACAR INIMIGO MUITO PRÓXIMO X Golpe"`
+  (inimigo a 141 px, chefe "Gigante Ambulante" — CHF SIM), HP 98,7%,
+  9 ataques, 0 mortes; print 17:42:21 mostra no overlay
+  "B4 Atacar: ATACAR INIMIGO MUITO PRÓXIMO X Golpe" e a linha
+  "B5 Rolar e Atacar: —". B5 ainda sem grupo de 3+ até 60 s (ciclos_b5 0,
+  multi 0) — dispara sozinho quando 3+ barras confirmarem.
+- SHA-256 `ia-visual-poe2.py`: `922b847bb319cf411793a013db34ac6b0c34826b6aca9c15fd7f949306487b83`
+  (local = PC, verificado).

@@ -216,7 +216,8 @@ CONFIG_PADRAO = {
                       "hp_voltar_luta": 0.70, "janela_ataque_s": 1.5},
     "combo": {"pausa_entre_combos_s": 0.8, "respiro_chefe_s": 2.0,
               "revidar_hp_min": 0.50, "revidar_mana_min": 0.15,
-              "pausa_multi_s": 0.3},
+              "pausa_multi_s": 0.3, "b5_min_inimigos": 3,
+              "dist_muito_proximo_px": 150},
     "movimento": {"tempo_travado_s": 1.2, "janela_travadas_s": 60,
                   "fuga_3a_s": 60, "setor_punido_s": 60},
     "equipar": {"hp_min_equipar": 0.70, "tentativas_por_rodada": 1},
@@ -251,6 +252,8 @@ CONFIG_LIMITES = {
     ("sobrevivencia", "janela_ataque_s"): (0.5, 3.0),
     ("combo", "pausa_entre_combos_s"): (0.0, 3.0), ("combo", "respiro_chefe_s"): (0.0, 5.0),
     ("combo", "pausa_multi_s"): (0.1, 0.8),
+    ("combo", "b5_min_inimigos"): (2, 5),
+    ("combo", "dist_muito_proximo_px"): (80, 250),
     ("combo", "revidar_hp_min"): (0.2, 0.9), ("combo", "revidar_mana_min"): (0.0, 0.6),
     ("movimento", "tempo_travado_s"): (0.5, 5.0), ("movimento", "janela_travadas_s"): (10, 300),
     ("movimento", "fuga_3a_s"): (10, 180), ("movimento", "setor_punido_s"): (10, 300),
@@ -982,16 +985,17 @@ class Overlay:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.geometry("600x310+8+8")  # 600 px: a linha Sensores
+        self.root.geometry("600x328+8+8")  # 600 px: a linha Sensores
         # (~70 caracteres) era cortada na borda direita com 470 px
         # (visto nos prints da rodada 17:12 — "HP BAIXO | MI...").
+        # 328 px de altura: +1 linha para a B5 (Joao, 07/12/2026 17:32).
         self.root.configure(bg="#101010")
         self.vars = {}
-        # 4 BARRAS DE ACAO (Joao, 07/12/2026): B1 so EXPLORAR, B4 ATACAR
-        # (antes B1 juntava explorar+atacar e ficava ativo toda hora).
-        # Cada barra mostra a ultima acao ativa do seu grupo — a barra do
+        # 5 BARRAS DE ACAO (Joao, 07/12/2026 17:32 — B5 nova): B1 so
+        # EXPLORAR, B4 ATACAR, B5 ROLAR E ATACAR (3+ inimigos). Cada
+        # barra mostra a ultima acao ativa do seu grupo — a barra do
         # grupo da acao atual ganha "▶" e as outras mantem a ultima acao.
-        self.barras = {"b1": "—", "b2": "—", "b3": "—", "b4": "—"}
+        self.barras = {"b1": "—", "b2": "—", "b3": "—", "b4": "—", "b5": "—"}
         linhas = [
             ("titulo", "IA VISUAL — PoE 2  •  Darkmaister", "#ffb347", 13),
             ("hp", "HP: --%", "#ff6b6b", 12),
@@ -1010,6 +1014,7 @@ class Overlay:
             ("barra2", "B2 Desviar/Canto/Reavaliar: —", "#ffd93d", 11),
             ("barra3", "B3 Item único/Frasco/Recuperar: —", "#6bb8ff", 11),
             ("barra4", "B4 Atacar: —", "#ff9d6b", 11),
+            ("barra5", "B5 Rolar e Atacar: —", "#ff6bd8", 11),
             ("sabedoria", "Sabedoria: --", "#c9a7ff", 11),
             ("tempo", "Decisão: -- ms", "#cccccc", 11),
             ("status", "Modo: --", "#cccccc", 11),
@@ -1056,6 +1061,8 @@ class Overlay:
                                         f"{self.barras['b3']}")
                 self.vars["barra4"].set("   B4 Atacar: "
                                         f"{self.barras['b4']}")
+                self.vars["barra5"].set("   B5 Rolar e Atacar: "
+                                        f"{self.barras['b5']}")
                 self.vars["sabedoria"].set(f"Sabedoria: {d.get('sabedoria', '--')}")
                 self.vars["tempo"].set(
                     f"Decisão: {d['ms']:.0f} ms  (média {d['ms_media']:.0f} ms | p95 {d['ms_p95']:.0f})")
@@ -1064,12 +1071,15 @@ class Overlay:
                 self.root.update_idletasks()
                 self.root.update()
                 return
-            # --- 4 barras de acao: classifica a acao atual por grupo ---
-            # B1 so EXPLORAR, B4 ATACAR (Joao, 07/12/2026 15:30): antes
-            # a B1 juntava explorar+atacar e ficava com "▶" toda hora.
+            # --- 5 barras de acao: classifica a acao atual por grupo ---
+            # B1 so EXPLORAR, B4 ATACAR, B5 ROLAR E ATACAR (Joao,
+            # 07/12/2026 17:32). A B5 e checada PRIMEIRO: "B5 ATACAR Y"
+            # contem "ATACAR" e cairia na B4 se a ordem fosse outra.
             a = str(d['acao']).upper()
             grupo = None
-            if any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO", "EQUIPAR")):
+            if "B5" in a:
+                grupo = "b5"
+            elif any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO", "EQUIPAR")):
                 grupo = "b3"
             elif any(k in a for k in ("DESVIAR", "SAIR DO CANTO", "REAVALIAR", "RECUO", "FUGIR", "TRAVADO", "VOLTA 180", "DESVIO", "CHEFE", "RAJADA", "AFASTAR", "RESPIRAR")):
                 grupo = "b2"
@@ -1080,8 +1090,9 @@ class Overlay:
             if grupo:
                 self.barras[grupo] = d['acao']
             rotulos = {"b1": "B1 Explorar", "b2": "B2 Desviar/Canto/Reavaliar",
-                       "b3": "B3 Item único/Frasco/Recuperar", "b4": "B4 Atacar"}
-            for k in ("b1", "b2", "b3", "b4"):
+                       "b3": "B3 Item único/Frasco/Recuperar", "b4": "B4 Atacar",
+                       "b5": "B5 Rolar e Atacar"}
+            for k in ("b1", "b2", "b3", "b4", "b5"):
                 marca = "▶ " if grupo == k else "   "
                 self.vars["barra" + k[1]].set(f"{marca}{rotulos[k]}: {self.barras[k]}")
             self.vars["sensores"].set(f"Sensores: {d.get('sensores', '--')}")
@@ -2195,6 +2206,8 @@ class IAVisual:
         self.multi_ativo = False  # >= 2 inimigos confirmados perto (AoE)
         self.n_inimigos = 0  # barras validas perto neste tick (visao)
         self.n_multi = 0  # ciclos de combo em modo multi-inimigo
+        self.b5_passo = 0  # ciclo B5: 0=rolar, 1=Y, 2=RB
+        self.n_b5 = 0  # ciclos B5 (rolar+atacar) completos
         self.n_combo_barra = 0
         self.n_combo_mov = 0
         # --- RECUPERAR LONGE (Joao, 07/12/2026 14:56): HP < 35% foge
@@ -2357,6 +2370,39 @@ class IAVisual:
             log("CHEFE: ciclo de combo completo — respirar 2 s")
         return (f"{prefix} X Golpe", (lx, ly, rx, ry, X, 0, 0), 220)
 
+    def _b5_passo(self, lx, ly, rx, ry, ini):
+        """Um passo do ciclo B5 ROLAR E ATACAR (Joao, 07/12/2026 17:32):
+        ROLAR -> Y Pancada -> RB Esmaga -> ROLAR... Com 3+ inimigos
+        confirmados, a IA nao fica parada no meio do grupo focando um
+        so: rola (reposiciona de lado — a esquiva que o controle tem;
+        o Salto LB fica para a fuga, nao para o ciclo) e bate em area
+        (Y/RB) no centro do grupo, rola de novo. O ciclo usa a mesma
+        trava de foco do combo (_combo_lock) para nao ser interrompido
+        no meio; rajada/critico/recuperar (acima, no decidir) quebram.
+        Nao usa combo_passo — nao desalinha o combo normal."""
+        passo = self.b5_passo
+        if passo == 0:
+            self._combo_lock = True
+            self._combo_lock_alvo = dict(ini)
+            self.b5_passo = 1
+            dx, dy = self.mov.reposicionar()
+            self.regra = "B5: rolar para reposicionar antes do AoE"
+            return ("B5 ROLAR reposicionar", (dx, dy, 0, 0, 0, 0, 0), 200)
+        self.n_ataques += 1
+        if passo == 1:
+            self.b5_passo = 2
+            self.regra = "B5: Pancada Giratoria em area no grupo"
+            return ("B5 ATACAR Y Pancada", (lx, ly, rx, ry, Y, 0, 0), 220)
+        # passo == 2: RB fecha o ciclo; pausa curta (multi) e destrava.
+        self.b5_passo = 0
+        self.prox_combo_ate = time.time() + self.cfg["combo"]["pausa_multi_s"]
+        self.ult_ciclo_fim = time.time()
+        self.n_b5 += 1
+        self._combo_lock = False
+        self._combo_lock_alvo = None
+        self.regra = "B5: Esmaga-Ossos em area no grupo"
+        return ("B5 ATACAR RB Esmaga", (lx, ly, rx, ry, RB, 0, 0), 220)
+
     def _combate_ou_explorar(self, v, agora_t, hp, mana, ini, dist,
                                  tomando_dano_confirmado):
         """Combate + explorar (extraido do fim de decidir()).
@@ -2384,6 +2430,18 @@ class IAVisual:
             # anda atras — ignora e explora. (O portao real esta no
             # calculo de v["hostil"] acima; aqui so reforcado.)
             hostil = bool(v.get("hostil"))
+            # B5 ROLAR E ATACAR (Joao, 07/12/2026 17:32): com 3+ inimigos
+            # confirmados, o ciclo e rolar->Y->RB->rolar... em vez do
+            # combo normal. Se o ciclo B5 ja esta no meio (b5_passo != 0),
+            # continua ele (o Y/RB do B5 JA e a resposta ao dano — nao
+            # troca para o REVIDAR no meio do ciclo). So comeca um ciclo
+            # novo sem combo normal em andamento (sem _combo_lock).
+            if self.b5_passo != 0:
+                return self._b5_passo(lx, ly, rx, ry, ini)
+            if (self.multi_ativo
+                    and self.n_inimigos >= self.cfg["combo"]["b5_min_inimigos"]
+                    and hostil and not self._combo_lock):
+                return self._b5_passo(lx, ly, rx, ry, ini)
             if ini.get("fonte") == "dano":
                 # SIM por dano sem inimigo visivel: NAO ataca no vazio
                 # (nao ha direcao para bater) — cai para o explorar
@@ -2432,6 +2490,14 @@ class IAVisual:
                     self.n_ataques_sem_inimigo += 1
                     log("ATAQUE BLOQUEADO sem inimigo confirmado "
                         f"(fonte={ini.get('fonte')})")
+                elif dist <= self.cfg["combo"]["dist_muito_proximo_px"]:
+                    # MUITO PROXIMO (Joao, 07/12/2026 17:36): inimigo
+                    # colado (<= 150 px) — ataca NA HORA, sem esperar a
+                    # pausa entre combos (o gate prox_combo_ate e
+                    # pulado aqui). O rotulo explicito aparece na B4
+                    # do overlay: "ATACAR INIMIGO MUITO PRÓXIMO".
+                    return self._combo(lx, ly, rx, ry,
+                                       "ATACAR INIMIGO MUITO PRÓXIMO", ini)
                 elif agora_t < self.prox_combo_ate:
                     # PAUSA ENTRE COMBOS (Joao, 07/12/2026 14:52): apos
                     # 1 ciclo Y->RB->X, 0,8 s sem atacar — reposiciona
@@ -3459,6 +3525,7 @@ class IAVisual:
                             "revidar": self.n_revidar,
                             "multi": self.n_inimigos,
                             "ciclos_multi": self.n_multi,
+                            "ciclos_b5": self.n_b5,
                             "trocas_inimigo": self.n_trocas_inimigo,
                             "pontos": self.calcular_pontos(),
                             "combo_barra": self.n_combo_barra,
@@ -3545,6 +3612,7 @@ class IAVisual:
                 "revidar": self.n_revidar,
                 "multi": self.n_inimigos,
                 "ciclos_multi": self.n_multi,
+                "ciclos_b5": self.n_b5,
                 "equipar_tentativas": self.equip.n_equipar_tentativas,
                 "equipar_pendente": self.equip.equipar_pendente,
                 "pontos": self.calcular_pontos(),

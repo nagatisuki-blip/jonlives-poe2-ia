@@ -1,12 +1,14 @@
 {
   "_comentario": "CONFIG DA IA VISUAL — PoE 2 (Darkmaister). Editavel pelo Joao: mude um valor, salve o arquivo e a proxima rodada ja usa o novo valor. Nao precisa mexer no codigo. Se um valor estiver fora do limite, a IA usa o limite mais proximo e avisa no log. Se o arquivo estiver invalido, a IA usa os valores padrao e avisa no log. NUNCA apague uma chave — so mude o numero/texto depois dos dois pontos.",
   "combo": {
-    "_doc": "Combo Y (Pancada) -> RB (Esmaga) -> X (Golpe). Pausa entre combos evita bater sem parar. Contra chefe o respiro e maior (2 s de lado com escudo). REVIDAR: apanhando de inimigo confirmado, bate de volta na hora — so com HP >= revidar_hp_min e mana >= revidar_mana_min; com HP abaixo disso foge/recupera primeiro.",
+    "_doc": "Combo Y (Pancada) -> RB (Esmaga) -> X (Golpe). Pausa entre combos evita bater sem parar. Contra chefe o respiro e maior (2 s de lado com escudo). REVIDAR: apanhando de inimigo confirmado, bate de volta na hora — so com HP >= revidar_hp_min e mana >= revidar_mana_min; com HP abaixo disso foge/recupera primeiro. MUITO PROXIMO: inimigo colado (dist <= dist_muito_proximo_px) ataca na hora, sem esperar a pausa entre combos, e a B4 mostra 'ATACAR INIMIGO MUITO PROXIMO'.",
     "pausa_entre_combos_s": 0.8,
     "respiro_chefe_s": 2.0,
     "revidar_hp_min": 0.5,
     "revidar_mana_min": 0.15,
-    "pausa_multi_s": 0.3
+    "pausa_multi_s": 0.3,
+    "b5_min_inimigos": 3,
+    "dist_muito_proximo_px": 150
   },
   "equipar": {
     "_doc": "Equipar item unico melhor que o atual (por tier + tamanho na grade + requisito em vermelho). NUNCA equipa anel 1x1 (o Pecado Original e anel — so o Joao troca) e nunca equipa arma 2M (DPS nao verificavel sem OCR). So 1 tentativa por rodada, so sem inimigo por perto e com HP >= 70%. O botao de inventario do controle NAO esta confirmado (a View abriu o mapa) — por isso a maquina aborta se a tela pausar.",
