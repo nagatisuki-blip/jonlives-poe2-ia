@@ -732,22 +732,24 @@ class Overlay:
         self.root = tk.Tk()
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
-        self.root.geometry("470x290+8+8")
+        self.root.geometry("470x312+8+8")
         self.root.configure(bg="#101010")
         self.vars = {}
-        # 3 BARRAS DE ACAO (Joao, 07/12/2026): cada barra mostra a ultima
-        # acao ativa do seu grupo, sem conflito entre elas — a barra do
+        # 4 BARRAS DE ACAO (Joao, 07/12/2026): B1 so EXPLORAR, B4 ATACAR
+        # (antes B1 juntava explorar+atacar e ficava ativo toda hora).
+        # Cada barra mostra a ultima acao ativa do seu grupo — a barra do
         # grupo da acao atual ganha "▶" e as outras mantem a ultima acao.
-        self.barras = {"b1": "—", "b2": "—", "b3": "—"}
+        self.barras = {"b1": "—", "b2": "—", "b3": "—", "b4": "—"}
         linhas = [
             ("titulo", "IA VISUAL — PoE 2  •  Darkmaister", "#ffb347", 13),
             ("hp", "HP: --%", "#ff6b6b", 12),
             ("mana", "Mana: --%", "#6bb8ff", 12),
             ("inimigo", "Inimigo: --", "#ffd93d", 12),
             ("acao", "Ação: --", "#7dff8a", 12),
-            ("barra1", "B1 Explorar/Atacar: —", "#7dff8a", 11),
+            ("barra1", "B1 Explorar: —", "#7dff8a", 11),
             ("barra2", "B2 Desviar/Canto/Reavaliar: —", "#ffd93d", 11),
             ("barra3", "B3 Item único/Frasco/Recuperar: —", "#6bb8ff", 11),
+            ("barra4", "B4 Atacar: —", "#ff9d6b", 11),
             ("sabedoria", "Sabedoria: --", "#c9a7ff", 11),
             ("tempo", "Decisão: -- ms", "#cccccc", 11),
             ("status", "Modo: --", "#cccccc", 11),
@@ -794,12 +796,14 @@ class Overlay:
             # EXPLORAR a B1 mostra que ele so anda e nao ataca nada.
             if d.get("estado_acao") == "EXPLORAR":
                 self.barras["b1"] = "EXPLORAR — só anda (sem ataques)"
-                self.vars["barra1"].set("▶ B1 Explorar/Atacar: "
+                self.vars["barra1"].set("▶ B1 Explorar: "
                                         "EXPLORAR — só anda (sem ataques)")
                 self.vars["barra2"].set("   B2 Desviar/Canto/Reavaliar: "
                                         f"{self.barras['b2']}")
                 self.vars["barra3"].set("   B3 Item único/Frasco/Recuperar: "
                                         f"{self.barras['b3']}")
+                self.vars["barra4"].set("   B4 Atacar: "
+                                        f"{self.barras['b4']}")
                 self.vars["sabedoria"].set(f"Sabedoria: {d.get('sabedoria', '--')}")
                 self.vars["tempo"].set(
                     f"Decisão: {d['ms']:.0f} ms  (média {d['ms_media']:.0f} ms | p95 {d['ms_p95']:.0f})")
@@ -808,20 +812,24 @@ class Overlay:
                 self.root.update_idletasks()
                 self.root.update()
                 return
-            # --- 3 barras de acao: classifica a acao atual por grupo ---
+            # --- 4 barras de acao: classifica a acao atual por grupo ---
+            # B1 so EXPLORAR, B4 ATACAR (Joao, 07/12/2026 15:30): antes
+            # a B1 juntava explorar+atacar e ficava com "▶" toda hora.
             a = str(d['acao']).upper()
             grupo = None
             if any(k in a for k in ("ITEM ÚNICO", "ITEM UNICO", "FRASCO", "RECUPERAR", "CURAR", "ESCUDO", "CRITICO")):
                 grupo = "b3"
             elif any(k in a for k in ("DESVIAR", "SAIR DO CANTO", "REAVALIAR", "RECUO", "FUGIR", "TRAVADO", "VOLTA 180", "DESVIO", "CHEFE", "RAJADA", "AFASTAR", "RESPIRAR")):
                 grupo = "b2"
-            elif any(k in a for k in ("EXPLORAR", "APROXIMAR", "ATACAR", "COMBO", "ANDAR", "PERSEGUIR", "IR ATE")):
+            elif any(k in a for k in ("APROXIMAR", "ATACAR", "COMBO", "PERSEGUIR", "IR ATE")):
+                grupo = "b4"
+            elif any(k in a for k in ("EXPLORAR", "ANDAR")):
                 grupo = "b1"
             if grupo:
                 self.barras[grupo] = d['acao']
-            rotulos = {"b1": "B1 Explorar/Atacar", "b2": "B2 Desviar/Canto/Reavaliar",
-                       "b3": "B3 Item único/Frasco/Recuperar"}
-            for k in ("b1", "b2", "b3"):
+            rotulos = {"b1": "B1 Explorar", "b2": "B2 Desviar/Canto/Reavaliar",
+                       "b3": "B3 Item único/Frasco/Recuperar", "b4": "B4 Atacar"}
+            for k in ("b1", "b2", "b3", "b4"):
                 marca = "▶ " if grupo == k else "   "
                 self.vars["barra" + k[1]].set(f"{marca}{rotulos[k]}: {self.barras[k]}")
             self.vars["sabedoria"].set(f"Sabedoria: {d.get('sabedoria', '--')}")
