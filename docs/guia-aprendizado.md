@@ -17,6 +17,7 @@ Guia completo de PoE 2 enviado pelo João para eu aprender a jogar.
 
 ## Gemas
 - Gema de habilidade = O QUE você faz. Gema de suporte = COMO você faz. Suporte só funciona se estiver conectado à habilidade.
+- **ERRO 12 — SÓ O DPS (Reel Zyraan @zyraantv, 08/12/2026 — instagram.com/reel/Dgqc9JOhnA_):** baixar o DPS exibido usando uma gema de suporte que atinge MAIS inimigos pode melhorar a efetividade real em combate. O DPS do jogo não captura todas as interações (área, atordoamento, limpeza de grupo). **Não trocar gema ou habilidade só porque o DPS caiu** — testar na prática: tempo de kill contra grupos e contra chefes, e gasto de mana. Aplicado ao Darkmaister: a Pancada Giratória (Y, AoE) continua abrindo o combo mesmo com DPS exibido menor que o Golpe com Maça (X); a IA julga o combate por resultado real (mortes, tempo de kill, mana), não por DPS de painel.
 
 ## Poções
 - Vida, mana, curativo (remove efeitos negativos), velocidade. **Recarregam ao matar inimigos** — usar com sabedoria, guardar pra emergência.
@@ -227,6 +228,7 @@ Fontes: Game8 (Slam Fissure / Shield Wall Warcry, patch 0.5), Poe-Vault (guia de
 - Cada nível dá pontos; passivas aumentam dano de um tipo, vida, defesa, velocidade de ataque e atributos.
 - **Atributos (FOR/DES/INT) são fundamentais**: são pré-requisito para usar equipamentos, gemas e habilidades — inclusive no endgame.
 - **Errou um ponto? Dá para respeitar (remover pontos) com recursos do jogo (ouro)** — experimentar e ajustar a build conforme avança, sem medo.
+- **ERRO 11 — PONTOS PASSIVOS (Reel Zyraan @zyraantv, 08/12/2026 — instagram.com/reel/Dgp6lyEB957/):** não distribuir pontos passivos sem entender o que aumenta o dano — ler as TAGS da habilidade (Ataque vs Magia, projétil/área, tipo de dano) antes de escolher. **Dano de fogo não é necessariamente magia:** uma habilidade de fogo do tipo ATAQUE não ganha nada com "dano mágico aumentado". Para o Darkmaister, só valem nós com as tags das habilidades dele (Ataque / slam / corpo a corpo / área / físico). **Aplicado ao ponto restante (Implacável):** o nó dá +15% armadura, +0,5% de regen e +10 de Força — nenhum bônus depende de tag de dano (armadura e regen são defesa; Força escala o dano corpo a corpo do Guerreiro). Ou seja, o Implacável NÃO cai na armadilha do ERRO 11 e continua sendo a alocação certa do ponto restante.
 
 ### Equipamento e raridades
 - Normal (branco, sem modificadores) · Mágico (azul, poucos modificadores) · Raro (amarelo, vários modificadores) · Único (características especiais, permitem builds específicas).
@@ -259,6 +261,7 @@ Fontes: Game8 (Slam Fissure / Shield Wall Warcry, patch 0.5), Poe-Vault (guia de
 ### Ascendência e endgame
 - **Ascendência**: especialização com passivos especiais que mudam a identidade da build — desbloqueada depois de concluir os desafios (trials).
 - **Endgame: Atlas + Waystones (pedras de caminho)** — mapas cada vez mais difíceis, chefes e recompensas melhores. É lá que a build é testada de verdade: equilibrar defesas, equipamentos e passivas.
+- **REFERÊNCIA FUTURA — Francis Poe, Huntress Spirit Walker Nv. 94 (Reel, 08/12/2026 — instagram.com/reel/Dgpm7mSo0lc/):** matou 5 chefes de endgame em menos de 4 s cada — o mais rápido em 1,8 s contra The Bone Colossus. É ENDGAME, não é o foco do Darkmaister (Nv. 27, Guerreiro, Ato 2) agora: registrado só como referência do que um chefe de endgame pode durar quando a build está pronta (dano concentrado mata chefe em segundos — a lição para a campanha é a mesma do combo: janela de dano depois de desviar, sem ficar batendo durante a animação do chefe). Não copiar a build (Huntress ≠ Guerreiro de Maça) e não mudar o foco atual: Vale/Keth, resistência a raio, viagem, inventário, ponto Implacável.
 
 ## Aplicado ao Darkmaister (Nv. 26, Guerreiro, Keth) — o que muda na prática
 
@@ -920,3 +923,261 @@ ações discretas pequenas (nosso movimento é analógico contínuo).
 (`terminated` = acabou por morte, `truncated` = 600 s vivo, `parado` =
 PARAR/erro) — só avaliação, não muda decisões; ainda NÃO sincronizado
 para o PC (sincronizar na próxima rodada, com o jogo parado).
+
+## 07/12/2026 — Wiki Fextralife de PoE 2 — estudo amplo
+
+Fontes: wiki principal + páginas de Warrior, Herald of Ash, Rolling Slam, Skills/Gemcutting, cruzado com Exiled Ascendants, Game8, Mobalytics, poe2wiki e guias do Ato 2. Referência: Early Access 0.5.5 — a 1.0 sai em 11/12/2026 e pode mudar números.
+
+### 1. Combo certo é Y → RB, cancelando o 2º golpe da Pancada
+- Rolling Slam tem 2 golpes e o 2º é lento; bater 1x com Y e cancelar no Boneshatter (RB) quando o inimigo fica "Primed for Stun" (anel amarelo). X só limpa o resto. A IA já fazia isso — a wiki confirma, não pede mudança.
+
+### 2. Contra chefe: Terremoto → X, e o matador é o Perfect Strike
+- Terremoto no chão → X enquanto o Chão Irregular espera explodir → recastar. Perfect Strike (segurar até a arma piscar branco e soltar) é o matador de chefe — **procurar a gema**; o Darkmaister já tem Terremoto Nv. 5, sem botão livre.
+
+### 3. A conta exata da resistência
+- Teto 75%; penalidade Ato 2 −10%, Ato 3 −20%, Ato 4 −30%, endgame −60%. **No Ato 2 precisa de 85% bruto de raio para 75% efetivo — hoje tem 1%.** Um golpe de 1.000 de raio tira 990 dele; com 75% tiraria 250.
+
+### 4. Charme de Topázio é o remédio IMEDIATO do raio em 1%
+- Dispara sozinho ao tomar dano de raio: **+25% resistência a raio por 4 s**. Enquanto não há Goldrim/anel de topázio, é o item mais barato que muda a sobrevivência. Antidote Charm (Nv. 24) tira o veneno das serpentes de Keth.
+
+### 5. Escudo recarrega 12,5%/s após 4 s sem dano — e caos tira o DOBRO do escudo
+- Como o Pecado Original converte dano elemental em caos, o escudo dura menos; a vida é a camada que segura. Bloqueio cheio **quebra a postura**; flash vermelho é imbloqueável — desviar, não bloquear.
+
+### 6. Contra chefe, rolar ATRAVÉS dele, não para trás
+- Sweeps, cones e mergulhos punem o recuo para trás. Ficar perto e circular por trás evita a maioria dos golpes frontais.
+
+### 7. Gemas: até 9 habilidades, gema NÃO ganha XP matando
+- Só com Uncut Gem de nível maior. Suporte vai DENTRO da gema de habilidade, pode trocar à vontade. **Arauto Vulcânico: 30 de Espírito, overkill ≥20% explode (raio 1 m, incendeia 3 s).** Outras persistentes (Time of Need, War Banner) só com Espírito livre conferido — não ligar sem decidir.
+
+### 8. Ascendência: Titã é a escolha natural
+- Slams, armadura e vida bruta, Giant's Blood (arma de 2 mãos + escudo). Warbringer é gritos/totens; Smith of Kitava exige armadura corporal branca e não serve. Desbloqueio: Trial of the Sekhemas, chave Djinn Barya da Balbala. **Decisão do João; a IA só recomenda.**
+
+### 9. Chefes do Ato 2
+- Zalmarath: ficar perto do braço inferior, usar a adaga de abrigo contra os feixes, matar adds explosivos aos 40%. Jamanra final (Dreadnought): 2 fases, usar a cúpula na tempestade, respeitar o "Ten Thousand Spears"; **raio e mana ajudam muito** — é onde o raio em 1% mais vai doer. Rudja: desviar da granada no wind-up. Iktab/Ekbab: matar Iktab primeiro.
+- Ordem da rota: Vastiri Outskirts → Caravana → Mawdun → Traitor's Passage (opcional, Balbala) → Halani Gates (Jamanra 1) → 3 ramos em qualquer ordem (Keth/Cidade Perdida, Bone Pits, Vale dos Titãs/Deshar) → Dreadnought (Jamanra final).
+
+### 10. O que a wiki confirma que a IA já faz certo (e o que ela NÃO faz)
+- **Confirmado e mantido:** atacar só com inimigo confirmado; combo Y→RB; ritmo atacar-depois-de-desviar; escudo recarrega parado 4 s; frascos recarregam matando; vida > resistências > força > armadura; botas com velocidade de movimento; não gastar Exaltado/Caos na campanha; não usar Vaal Orb; guardar Divine/Mirror; desencantar/salvar o que não serve; meta 75% de resistência; subir até Nv. 28,5 antes de Jamanra.
+- **Novo na IA a partir desta leitura:** regra do charme de topázio (prioridade de equipamento); regra de rolar através do chefe; regra de não segurar o escudo até quebrar a postura; recomendação de ascendência Titã; rotação de chefe Terremoto → X e a busca pela gema Perfect Strike; tabela de penalidade de resistência por ato (para a calculadora de vida efetiva); táticas de Zalmarath e Jamanra final.
+- **A IA não faz (e não deve fazer sozinha):** escolher ascendência, ligar aura nova, gastar orbes, comprar no vendedor, alocar ponto passivo — tudo isso é recomendação para o João decidir.
+
+## Fontes (07/12/2026)
+- https://pathofexile2.wiki.fextralife.com/Path_of_Exile_2_Wiki
+- https://pathofexile2.wiki.fextralife.com/Warrior
+- https://pathofexile2.wiki.fextralife.com/Herald+of+Ash
+- https://pathofexile2.wiki.fextralife.com/Rolling+Slam
+- https://pathofexile2.wiki.fextralife.com/Skills
+- https://pathofexile2.wiki.fextralife.com/Gemcutting
+- https://exiledascendants.com/poe2/leveling-guides/warrior-slams
+- https://gamerant.com/path-of-exile-2-warrior-leveling-guide-poe2-best-skills-support
+- https://mobalytics.gg/poe-2/profile/deadly-flower-yuspak/builds/356aad92-dfb1-4ab2-a9a7-885cb18a2152
+- https://www.poe2wiki.net/index.php?title=Resistance
+- https://www.poe2wiki.net/index.php?title=Charm
+- https://raiddex.com/en/path-of-exile-2/guides/resistances
+- https://raiddex.com/en/path-of-exile-2/guides/flasks-charms
+- https://holywizy.com/guides/path-of-exile-2-walkthrough-act-2-vastiri-jamanra/
+- https://vgsources.com/path-of-exile-2-act-2-boss-guide-route-optional-fights-and-tactics/
+- https://www.bamboogaming.net/poe2/bosses
+
+## 07/12/2026 ~19h — Baús/objetos, missões secundárias, waypoint e talentos (João)
+- **Baús e objetos**: no modo Controle, baú/barril/vaso/santuário/alavanca/portal/waypoint usam o MESMO prompt verde do botão A (círculo verde ~18 px) que o "Falar" do NPC. Sem OCR não dá para ler o texto do prompt — a IA usa a POSIÇÃO do prompt (nova classe `Interagiveis`, botão A). Só abre quando seguro: sem inimigo/hostil, sem chefe, HP ≥ 50%, sem estar tomando dano. Depois de abrir, o loot é coletado pelo Equipamento (cor/tier). Confirmação: prompt tem que sumir 2 s após o A; 3 tentativas sem abrir bloqueiam o ponto até o fim da rodada. Abandoned Shrine: limpar os inimigos ANTES de abrir (emboscada de areia).
+- **Missões secundárias (Ato 2)**: Vale dos Titãs = **A Crown of Stone** (PRIORIDADE MÁXIMA agora — João: "acaba com a missão nesse mapa logo"): 3 Selos Antigos (Rajendra, Shakti, Sundari, texto verde, perto de checkpoints, qualquer ordem) → Clasped Entry (rocha trancada, ícone vermelho no minimapa, 3 crânios de pedra, desmorona sozinha ao se aproximar) → Titan Grotto → Dais of Reckoning → Zalmarath → Flame Ruby → Zarka. Também no Vale: Relíquias/Ancient Vows (+1 slot de charme). Keth: Abandoned Shrine (baú: amuleto mágico + ouro) e Kabala/Venom Pit (Livro de Especialização +2 pontos + gema Nv. 6/7). Buried Shrines: Elemental Offering — UM vaso só, RAIO primeiro. Caravana: Trial of the Sekhemas (Ascendência Titã).
+- **Waypoint / ponto de controle — resposta ao João**: PARCIALMENTE. Sabe: reviver no checkpoint (via reviver-feeder externo — a IA para ao morrer e o feeder traz de volta ao checkpoint com vida/mana cheias, provado várias vezes); entrar em zona nova pelo Gerenciador de Instância (A); a rota pelo Mapa do Deserto na Caravana (em texto); abrir o painel do waypoint com o prompt verde A (novo). NÃO sabe ainda: escolher o destino no painel do Mapa do Deserto (falta máquina de navegação do painel, como a de NPC) nem andar sozinha até o waypoint (sem detector por nome, sem OCR).
+- **Talentos / pontos passivos**: a IA LÊ a árvore e RECOMENDA — NUNCA aloca sozinha (aplicar_sozinho=False no config; nenhum caminho de código aperta A na árvore). Ordem recomendada: 1. Vida máxima; 2. Resistência a raio; 3. Força/dano físico com maça; 4. Armadura; 5. Soquete de joia. O Livro de Especialização já foi usado (+2 pontos de conjunto de armas). Quando há ponto livre, a IA avisa no log/status e aguarda aprovação do João.
+
+---
+
+## 07/12/2026 ~19h10 — Vídeos do YouTube: como melhorar no PoE 2 (João: "olha no YouTube como melhorar")
+
+Pesquisa no YouTube (descrições e capítulos dos vídeos + guias escritos dos mesmos criadores — Mobalytics, Exiled Ascendants, Game8). Os vídeos em si foram analisados pela descrição/capítulos; não houve download nem reprodução integral com transcrição automática.
+
+### Vídeos usados
+
+1. **Warrior Tech: Ep. 3 | Weapon Set Snapshots, Animation Cancels, & More | PoE2: Return of the Ancients** — LexD — https://www.youtube.com/watch?v=svv8OBfJI_8
+   Capítulos: Boneshatter Animation Cancelling (0:49), Raise Shield + Bastion of Light (2:14), Shield Charge Animation Cancelling (3:59), Shield Wall Tech (5:16), Weapon Sets (6:46), Herald of Ash Weapon Set Tech (9:23), Warcries and Weapon Sets (10:45), Temper Weapon Tech (12:23).
+2. **Campaign Layouts: Quick & Dirty Tips | PoE 2 1.0** — Keyson — https://www.youtube.com/watch?v=kvxQ4YA5HRI
+   Capítulos do Ato 2: Quarry 7:52, Mine 8:23, Traitor's Passage 9:05, Halani Gates 9:15, Badlands 9:56, Bone Pits 10:41, **Keth 11:15, Lost City 12:09, Shrines 12:46**, Valley + Grotto 13:36, Deshar 13:50, Spires 14:54, Dreadnought 15:17. Regra geral do vídeo: "Some zones have reliable tricks. Others? Just hug a wall and pray."
+3. **POE 2 Act 2 Definitive Boss Guide: Jamanra, The Abomination** — SirGog — https://www.youtube.com/watch?v=OVXaAQSE0Xw
+   Capítulos: fases, Spear Throw, Twin Pillars, Lightning Arc, Channeled Storm (tempestade, 9:30), Electric Fence, intermissão (65%), fase 3 (Sand Tornado, Overhead Sword Slam — "the biggest killer", Axe Arc Sweep, Ten Thousand Spears), fase 4 (Machinegun Portals).
+4. **Path of Exile 2 Beginner Guide — Everything You Need to Know Before 1.0** — Playthrough Pulse — https://www.youtube.com/watch?v=0WiZq-ClF3I
+   Sistemas: gemas e suportes, árvore passiva, gear/craft, dano (base/flat/increased/more/crítico), defesas e resistências (armadura, evasão, escudo, bloqueio, conversão), moeda e troca.
+5. **[POE 2] Mighty Warrior/Titan Slams Campaign Beginner Guide** — https://www.youtube.com/watch?v=nzw9n22NEtQ
+   Guia de campanha Titã/Guerreiro: armas e gemas no início, playstyle (7:08), árvore passiva (8:35), ascendência.
+6. **Path of Exile 2 Warrior Leveling Build - Act 1-2 HC & SSF Viable, Patch 0.3** — https://www.youtube.com/watch?v=Wvk4KCzJI4M
+   Build de Guerreiro para Atos 1-2, com troca de conjunto de armas (weapon set swap).
+7. **I Played PoE 2 Following AI's Orders… Can I Finish the Act?** — https://www.youtube.com/watch?v=5Fz5QC-eZII
+   Um jogador deixa a IA (Mali) escolher classe, habilidades, passivas e ensinar craft — e ele joga. A IA como conselheira funciona; o ponto fraco foi a gestão de frascos (Draven) — a IA não percebeu o problema de frasco a tempo. Lição para nós: frasco vazio/sem carga é falha silenciosa — a guarda de eficácia do frasco (3x sem efeito = suprimir 60 s) já existe por isso.
+8. **AI Can't Even Figure Out Path of Exile 2** — Wyrd Sage — https://www.youtube.com/watch?v=GYmwsFbyPhk
+   Experimento de IA controlando o PoE 2 ao vivo (Twitch): começo instável, mas o build de Guerreiro foi surpreendentemente bem e a IA foi melhorando com os ajustes — o mesmo padrão do nosso projeto (começo travado, melhora a cada correção).
+
+### IA jogando / automação visual (o que existe por aí — NÃO instalado, NÃO usado)
+
+- **NoddPilot** (pilot.nodd.dev): autopiloto comercial de PoE 2 — um orquestrador só, com radar, rota, rotação de skills, loot por preço, frasco automático, desvio de wind-ups, fuga em HP crítico, revive e retoma. Arquitetura parecida com a nossa (um "maestro" só decidindo tudo).
+- **EasyPOE** (easypoe.app): assistente com auto-flask, radar ao vivo, minimapa revelado e emulador de controle ViGEm — externo, sem injeção no cliente.
+- **Path of Botting / FollowBot e AutoBot** (pathofbotting.com): seguidores e mapas automáticos, com watchdog de travada.
+- **Questie AI**: companheiro de voz que vê a tela por compartilhamento e reage ao vivo — mesma ideia de visão de tela que a nossa, mas só comenta (não joga).
+- **PoB AI / pob4agents**: agente de IA para o Path of Building (planejar build por conversa) — ferramenta de planejamento, não joga.
+- Lição de arquitetura comum a todos: **um só orquestrador, um só modelo de mundo, watchdog de travada, revive+retomar, e timing humanizado**. É o que a nossa IA já faz (maestro `decidir()`, setor punido, revive via feeder). **Nenhuma dessas ferramentas foi instalada ou usada** — são pagas e, como automação de terceiros, têm risco de banimento; o nosso projeto continua sendo o nosso próprio código, na conta do João e com a autorização dele.
+
+### Lições novas aplicadas
+
+1. **Abraçar a parede (Keyson + Mobalytics) — APLICADO NO CÓDIGO.** Regra nº 1 dos speedrunners: em zona procedural, colar numa parede e seguir SEMPRE o mesmo lado dela. O erro antigo da IA era voltar 180° a cada beco sem saída — ping-pong entre duas paredes (10 travadas na rodada 16:22). Agora `Movimentacao.explorar()` usa o lado da parede (`lado_parede`, persistido entre rodadas): quando todos os rumos caem em setor punido, gira 90° para o mesmo lado em vez de voltar; na 3ª travada seguida troca de lado. Regra registrada em `sabedoria-poe2.json > regras_decisao.abracar_parede` e `mapas.navegacao_ia.regras_mapa`.
+2. **Layouts do Ato 2 (Keyson + Mobalytics + Odealo) — REGISTRADO.** Keth: saída no canto oposto ao início, pela borda externa; Kabala à esquerda/direita de um azulejo em forma de cabeça. Cidade Perdida: 2 retângulos divididos por ponte em V — procurar a ponte nos cantos do 1º retângulo (Tumba Dourada: gema de espírito garantida), no 2º ir direto ao fim (azulejo em forma de asa = chefe). Buried Shrines: 2 retângulos com 2 pontes gêmeas, abraçar a parede para o leste; Coração de Keth com azulejo em forma de coroa, depois de passagem estreita.
+3. **Ordem dos 3 ramos do deserto — REGISTRADO (e um erro nosso reconhecido).** A ordem certa é Badlands → Keth → Vale por ÚLTIMO, porque cada chefe final sobe o nível dos ramos restantes. O Darkmaister já fez o Vale primeiro — não dá para desfazer; o efeito é que Keth está mais difícil, mas com drops de gema melhores. Anotado para não repetir no Ato 3.
+4. **Jamanra, a Abominação — guia completo — REGISTRADO.** Ele NÃO mata de um golpe só: a morte vem de ficar com 30% de vida por 1 s sem frasco e levar mais um golpe. Tempestade de areia (15 s, dano sobe de ~30/s para ~500/s): ir IMEDIATO para trás da Asala — ela fica no canto superior-esquerdo ou inferior-esquerdo da arena; NÃO bater no chefe durante a tempestade, matar só os atendentes fracos (o chefe pode explodir os corpos deles — dano de raio + choque); depois da tempestade o chefe demora segundos para se recuperar = janela segura de dano. ECONOMIZAR frascos: chegar na fase final com 3–5 cargas (as cargas recarregam na transição para a fase 2, aos 65%). Fase 2: pilares de raio + redemoinho juntos encurralam na borda — ir para o CENTRO da arena, não para a borda; dá para rolar através dos perigos, mas NÃO através do redemoinho. Overhead Sword Slam é o maior matador; Ten Thousand Spears e Machinegun Portals na fase 4. Ficar PERTO e ATRÁS dele (os ataques miram a frente). Preparo: ≥ 700 de vida efetiva, ≥ 10/s de regen de vida, raio 50–75% (Irmãs de Garukhan +10% antes da luta), frasco com "ganhos de carga por segundo". Registrado em `sabedoria-poe2.json > regras_decisao.jamanra_abominacao` e `wiki_fextralife.chefes_ato2.jamanra_abominacao`, e no fallback `SABEDORIA_PADRAO` do código.
+5. **Cancelar animação (LexD + Exiled Ascendants) — CONFIRMADO E DOCUMENTADO.** O RB já cancela o 2º golpe lento da Pancada (regra antiga). Novidade: a Investida com Escudo (B) também pode ser cancelada — e o passo lateral entre combos (ATACAR pausa entre combos) JÁ faz isso: depois do B a IA não fica parada na recuperação da animação, ela reposiciona de lado e começa o próximo ciclo. Suporte **Brink I/II** na Pancada faz o primeiro golpe preparar o atordoamento mais rápido sem gastar o atordoamento — procurar esse suporte. Detalhe de speedrun (Angormus): o cancelamento Y→RB foi o que fez o Guerreiro vencer uma corrida oficial — é a mecânica que mais compensa dominar. Registrado em `regras_decisao.cancelar_animacao_escudo`.
+6. **Weapon Sets (LexD Ep. 3) — NÃO APLICADO, só anotado.** O vídeo mostra truques com 2 conjuntos de armas (ex.: Arauto reservado num conjunto, gritos no outro). O Darkmaister hoje usa 1 conjunto só (maça + escudo, sem confirmação de 2º conjunto na tela) — não vou inventar um 2º conjunto sem ver a tela de conjuntos dele. Fica como investigação futura quando abrir o painel de habilidades.
+7. **Guia de iniciantes 1.0 (Playthrough Pulse) — CONFIRMA o que já fazemos.** Nunca ficar parado; botas com velocidade de movimento; terminar todas as missões (bônus permanentes); não correr para os mapas sem estar pronto; frascos e charms; bancada de salvage (qualidade → moeda, soquete → Artífice). Nada de novo aqui — só confirmação de que a base está certa.
+
+### O que NÃO foi mudado (de propósito)
+
+- **Frascos contra chefe continuam aos 90% de HP.** O guia do Jamanra diz para economizar frascos, mas o chefe atual (Maraketh/Gigante no Vale) mata com rajadas de -20% a -73% por tick — baixar o limiar do frasco agora arriscaria a sobrevivência de hoje por um chefe futuro. A economia de frascos vira regra quando chegar no Dreadnought.
+- **Nenhuma ferramenta de terceiros instalada.** Só o nosso código.
+- **Nada de 2º conjunto de armas** sem confirmar na tela do Darkmaister.
+
+### Fontes (07/12/2026, vídeos)
+
+- https://www.youtube.com/watch?v=svv8OBfJI_8 (LexD — Warrior Tech Ep. 3)
+- https://www.youtube.com/watch?v=kvxQ4YA5HRI (Keyson — Campaign Layouts)
+- https://www.youtube.com/watch?v=OVXaAQSE0Xw (SirGog — Jamanra)
+- https://www.youtube.com/watch?v=0WiZq-ClF3I (Playthrough Pulse — Beginner Guide 1.0)
+- https://www.youtube.com/watch?v=nzw9n22NEtQ (Mighty Warrior/Titan Slams)
+- https://www.youtube.com/watch?v=Wvk4KCzJI4M (Warrior Leveling Act 1-2)
+- https://www.youtube.com/watch?v=5Fz5QC-eZII (IA dando ordens no PoE 2)
+- https://www.youtube.com/watch?v=GYmwsFbyPhk (Wyrd Sage — IA controlando PoE 2)
+- https://mobalytics.gg/poe-2/guides/campaign-layout-act-2
+- https://mobalytics.gg/poe-2/guides/jamanra-the-abomination
+- https://exiledascendants.com/poe2/leveling-guides/warrior-slams
+
+## 07/12/2026 ~19h10 — Locomoção pelo minimapa, viagem por waypoint, aprendizado pós-morte, autoavaliação
+- **Locomoção**: minimapa no canto superior direito — marcador VERMELHO = objetivo/saída, AZUL = waypoint. Com o vermelho visível e sem inimigo, a IA segue ele por 10 s (rumo da missão) em vez do rumo fixo OSO; a fuga de canto continua com prioridade. Marcos por zona (Vale: selos perto de checkpoints, Clasped Entry com 3 crânios; Keth: poço → checkpoint → pedra pavimentada → ponte da arena em lágrima, parede da esquerda para o sul). Anti-travamento: setores punidos com escala, abraçar a parede sempre do mesmo lado, fuga 90°/180°/135°, PARAR E REAVALIAR na 3ª travada.
+- **Waypoint**: ativar = andar perto + A (o painel abre e a IA registra o waypoint ativado). Viajar com destino ainda NÃO: escolher o destino no Mapa do Deserto não está calibrado — falta 1 print do Mapa do Deserto aberto; navegar no escuro poderia mandar para a zona errada. Missões que exigem viagem: Vale → Keth e toda A Cidade das Sete Águas.
+- **Aprendizado pós-morte**: a cada morte a IA identifica o erro exato e corrige na hora (limitado): rajada → afastar +0,5 s e frasco chefe +2%; chefe → RECUPERAR LONGE +5%; canto → setor punido x2 e lado da parede invertido. Registro em `ia-visual-aprendizado-mortes.json` (máx. 20) + resumo. PySC2: -10 por morte.
+- **Autoavaliação**: cada rodada é comparada com a anterior (ataques/min, mortes, travadas, ataques sem inimigo, HP mínimo, pontos). MELHORIA VÁLIDA só se pontos subiram e mortes não subiram; PIOROU se pontos caíram. A IA não reverte código sozinha.
+- **Bug corrigido (19:02)**: tela de login/desconectado (HP 0 + mana 0) ficou 4 min em "LEITURA inválida" + B em loop. Agora tela escura por mais de 60 s PARA a rodada.
+- **Manutenção 19:02**: jogo na tela de login com "Ocorreu uma desconexão inesperada"; o cliente conecta em sao.login.pathofexile2.com:21271 (15 ms) e o servidor derruba na hora, em todas as tentativas. Sites de status dizem online; o fechamento dos reinos para a 1.0 é só em 10/12. Provável reinício/migração do reino São Paulo no fim das ligas (07/12 PST). IA pausada.
+
+## 08/12/2026 — Patch notes 1.0.0 (Full Release) — estudado das notas oficiais
+- Fonte: https://pathofexile2.com/br/community/post/683 — "Content Update 1.0.0 — Path of Exile 2: Full Release".
+- Lançamento: **11/12/2026, 11h PST = 16h BRT**; reinos fecham **10/12, 23h PST = 11/12, 04h BRT** (12h de manutenção para baixar o patch; jogo completo ~150 GB). **IA parada das 04h às 16h BRT em 11/12.**
+- Campanha completa: **6 atos**. Atos 5 e 6 em Oriath, 24 áreas, 18 chefes únicos novos, +20 encontros Campeão Raro, +120 bases novas; Interludes removidos; final contra a Ordem do Crepúsculo e a Besta.
+- **Progresso da história — denominador mudou:** antes a medida era 6 blocos (Ato 1/2/3 Normal + Ato 1/2/3 Cruel, Early Access); agora são os **6 atos** da campanha completa. Darkmaister: Ato 1 feito + Ato 2 ~50% = 1,5/6 = **~25% — o número não mudou, o denominador sim**. Falta: resto do Ato 2, Ato 3 (Jamanra), Ato 4, Ato 5, Ato 6, endgame. Corrigido em `ia-visual-poe2.py > Missao.progresso_historia()` e registrado em `sabedoria-poe2.json > patch_1_0`.
+- Darkmaister (Early Access) continua acessível, migrado para a liga permanente do Early Access (ligas Runes of Aldur/Forbidden Rites encerraram 07/12 PST). A liga nova **Conquerors of Wraeclast** (Varric, recrutar tropas, conquistar castelos, reforja com modificador fraturado travado, comandantes que limpam mapas no Atlas) é para personagem novo — não muda o Darkmaister agora.
+- **Guerreiro / maça — o que muda para o Darkmaister:**
+  - **Molten Forge**: nova habilidade de maça — procurar a gema (as notas só listam o nome).
+  - **Mace Rework**: penalidade de velocidade de ataque removida de muitas habilidades de maça, virou Added Attack Time que escala com velocidade de ataque — em geral mais rápidas com maça de 2 mãos, parecidas ou levemente melhores com 1 mão (Darkmaister usa 1 mão + escudo).
+  - **Boneshatter (RB)**: agora dá Cargas de Resistência ao atordoar (1 normal/mágico, 2 raro, 3 único) — carga = redução de dano, ótimo para sobrevivência; velocidade 100% da base (era 60%) + 0,45s; qualidade 20% mais dano físico. **Priorizar RB ao atordoar.**
+  - **Rolling Slam (Y)**: qualidade agora 20% mais Área de Efeito (era quebrar armadura).
+  - **Terremoto**: sem restrição de criar chão sobre chão existente; velocidade 100% (era 75%).
+  - **Salto Impactante (LB)**: +0,65s Added Attack Time + até 0,5s pela distância; uso mínimo 0,65s — fuga continua valendo.
+  - **Perfect Strike**: agora pode carregar andando — matador de chefe, procurar a gema.
+  - **Titã (Earthbreaker)**: 35% de chance Surpassing de slams causarem Aftershock extra (era 25%) — reforça a escolha Titã. Todas as fontes de Aftershock agora são Surpassing, com valores maiores.
+  - Maça de 2 mãos ~1,3x o dano da de 1 mão (era ~1,4x); bases de maça com velocidade levemente menor.
+- **Arauto Vulcânico**: agora incendeia como 30–49% do overkill em fogo (era 17,67–23%/s); funcionamento igual, corrige bugs de ignição.
+- **Árvore passiva — reembolso grátis!** Personagens existentes ganharam reembolso gratuito da árvore — João pode realocar os pontos do Darkmaister. 22 passivas novas de Fissura na seção do Guerreiro; 37 de Totem (Guerreiro/Druida). Soquetes de joia saíram das estradas principais (63 soquetes atrás de Notáveis; `/reclaimjewels` devolve joias perdidas). Removidas quase todas as fontes de chance crítica, quebra de armadura, cegueira, atordoamento leve e empalamento da árvore. Passivas de frasco melhoradas: vida 10% → 20%, mana 10% → 25%, cargas/s 0,1 → 0,25.
+- **Itens:** **Goldrim não mencionado nas notas — sem mudança, continua o alvo nº 1 para resistência a raio. Pecado Original não mencionado — sem mudança, não trocar.** Titanrot Cataphract reformulado (Cannot be Light Stunned + Stone Ward, guarda ao prevenir dano; versões existentes não recebem). Hrimnor's Hymn: Aftershock extra agora acumula. +60 únicos novos e muitos reformulados — conferir drops no Ato 5/6 e endgame.
+- **Novas classes:** Duelista (Cavaleiro, Mestre de Armas) e Sombra (Assassino, Infiltrador) — não afetam o Darkmaister; só se João quiser personagem novo.
+- **Pós-lançamento:** rever DPS do X (Golpe com Maça, 267,3) e do RB e a barra depois do patch de 11/12, pois números podem ter mudado.
+- **Decisão do João (08/12/2026): continuar o Darkmaister, não começar do zero.** A liga Conquerors of Wraeclast e as classes novas (Duelista/Sombra) ficam para depois, se ele quiser; o foco continua no Darkmaister Nv. 27, Ato 2.
+
+## 08/12/2026 — Torres e Tabletes (Precursor Tablets) — guia Mobalytics, só para o endgame
+- Fonte: https://mobalytics.gg/poe-2/guides/towers-and-tablets — "PoE 2 Guide: Towers and Tablets" (publicado 2025-07-02, atualizado 2026-07-21). Estudado a pedido do João; **conteúdo de endgame (Atlas), ainda NÃO relevante para o Darkmaister Nv. 27 no Ato 2 — registrado só para o futuro, sem mudar o foco atual (sair do Vale, Keth, resistência a raio).**
+- **O que são:** Precursor Tablets são itens colocados junto com Waystones para afetar o conteúdo do mapa: adicionam encontros de endgame (Expedition, Delirium, Breach, Ritual, Abyss, Temple, Overseer) e aumentam dificuldade e recompensa. Desde o patch 0.3.1 os tablets são aplicados ao Waystone (antes, às Torres).
+- **Slots:** até 3 tablets por Waystone, conforme os modificadores do Waystone: 0–2 mods = 1 slot; 3–5 mods = 2 slots; 6+ mods = 3 slots. **4 slots** em Waystones de bioma cidade com "Industrial Improvements" na Árvore Passiva do Atlas.
+- **Usos:** cada tablet tem **10 usos**; depois é destruído permanentemente. Guardar os bons para mapas de tier alto.
+- **Tipos:** Breach, Delirium, Abyss, Ritual, Temple, Precursor Tablet (genérico) e Overseer — todos com 10 usos. Vários do mesmo tipo podem ser aplicados num só Waystone para maximizar um mecânica; 3 tablets de um só tipo impedem os outros conteúdos de aparecer.
+- **Mods:** tablets só podem ser de raridade Mágica (1 prefixo + 1 sufixo) até alocar "Reverse Transcription" e "Partial Translation" na Árvore do Atlas. Prefixos são genéricos (melhoram loot do mapa); sufixos são específicos do tipo (ex.: Breach = mais monstros mágicos/raros nas Breaches; Expedition = mais artefatos; Overseer = Strongboxes, Shrines, Essências e mais raridade/quantidade de loot de chefes).
+- **Tabletes únicos (efeitos especiais):** Wraeclast Besieged (Breach, +ondas de Hiveborn), Clear Skies (Delirium, névoa nunca dissipa), Forgotten by Time (Expedition), Freedom of Faith (Ritual, reroll de favores 2x), Unforseen Consequences (Abyss, +14–18 abismos), Mastered Domain (Irradiated, +bioma aleatório), Cruel Hegemony (Overseer, chefes +1 modificador), Season of the Hunt (Overseer, chefes caçados por espíritos Azmeri), The Grand Project (Irradiated, completar a Torre libera mapas próximos), Visions of Paradise (Irradiated, completar mapas irradiados remove a irradiação).
+- **Para o futuro do Darkmaister:** só depois da campanha (6 atos) + Cruel + Atlas. Quando chegar lá: priorizar tablets do mecânica que ele for farmar, guardar os únicos, e não gastar os 10 usos em mapas de tier baixo.
+
+## 08/12/2026 — Atlas (endgame): Waystones, Torres e Tabletes — estudado, só para o futuro
+- Fontes: https://mobalytics.gg/poe-2/guides/towers-and-tablets (Torres e Tabletes), https://guides-factory.com/guides/poe2-endgame-guide (Endgame 1.0), https://poe2.stratlore.com/pt-br/items/waystones-guide/ (Waystones), https://vaalcore.com/reference/atlas e http://poe2hub.net/mechanics/atlas-waystones-towers/ (Atlas 0.5.0). **Conteúdo de endgame, ainda NÃO é para o Darkmaister Nv. 27 no Ato 2 — registrado só para o futuro, sem tirar o foco atual (sair do Vale, Keth, resistência a raio).**
+- **O que é o Atlas:** o endgame do PoE 2, que só abre após terminar a campanha (na 1.0, os 6 atos; no Early Access, Atos 1–3 Normal + Cruel). Ao terminar, Doryani apresenta o Atlas no Refúgio do Zigurate: um mapa infinito de Wraeclast, com nós (mapas) ligados por estradas. Nó azul = acessível agora; ao completar, fica verde e não pode ser refeito — o progresso sempre empurra para fora.
+- **Waystones:** itens consumíveis que abrem os mapas do Atlas — a "chave" do endgame. O tier (1–16) define o nível da área: T1 = nível 65, T16 = nível 80 (área = 64 + tier). **1 vida por mapa, 6 portais:** cada morte gasta 1 portal; sem portais, o mapa se perde. Cada modificador do Waystone tira 1 revive (0–1 mod = 5 revives; 5 mods = 1). Prefixos = recompensa (raridade, pack size, mais monstros); sufixos = perigo + Chance de Drop de Waystone. Waystones começam a cair no fim da campanha (Cruel Ato 3 em diante) — guardar todas.
+- **Sustento de Waystones:** chefe do mapa quase sempre dropa uma Waystone 1 tier acima; 3 Waystones iguais na Bancada de Refinamento viram 1 do tier acima; Doryani vende Waystones (1 tier abaixo do maior completado, até T14); Cartographer's Strongboxes e Grand Expeditions também dão. **T16 só existe corrompendo uma T15 com Vaal Orb** (pode subir ou descer). Não morrer é o maior sustento — morrer perde a Waystone.
+- **Torres Precursoras:** nós especiais do Atlas. Entrar exige Waystone; limpar (matar todos os raros) desbloqueia o Altar Precursor no centro e **revela uma grande região do Atlas ao redor** — perseguir Torres cedo é o hábito de maior valor no endgame, pois é assim que se acha a rota. A primeira Torre completa levanta a Fortaleza Precursora (Precursor Fortress), o hub principal de progressão, ao norte do início.
+- **Tabletes (detalhe na seção anterior "Torres e Tabletes"):** vão direto no Dispositivo de Mapa junto com o Waystone (desde 0.3.1, não mais nas Torres): até 3 slots (0–2 mods = 1; 3–5 = 2; 6+ = 3; 4 em bioma cidade com Industrial Improvements), 10 usos cada, tipos Breach/Delirium/Abyss/Ritual/Temple/Expedition/Overseer/Irradiated, mais os únicos. Tablets do mesmo tipo empilham.
+- **Árvore Passiva do Atlas:** pontos ao completar mapas, Torres e chefes pináculo. Na 0.5.0 a árvore foi refeita (~300 nós; pontos principais só de mapas dentro da Fortaleza; cada mecânica tem sua árvore lateral e sua questline até o chefe pináculo). Na 1.0, chefes pináculo de mecânica dão 3 pontos (eram 6). Completar todos os mapas da Fortaleza dá pontos suficientes para a árvore principal inteira.
+- **Ordem da questline "Legacy of the Precursors":** 1) Torre Precursora inicial → levanta a Fortaleza; 2) Ancient Gateway (2 chaves das Enigma Chambers, guardadas por recriações de Count Geonor e Doryani); 3) Arbiter of Ash no Burning Monolith; 4) Origin Tower (Phyx e Phya, Patriarch/Matriarch Halls, Origin Core); 5) Arbiter of Divinity no topo da Origin Tower.
+- **Para o futuro do Darkmaister:** só depois dos 6 atos. Quando chegar lá: guardar Waystones desde o fim da campanha, subir tier devagar (não morrer = não perder Waystone), caçar Torres primeiro para revelar o Atlas, usar tablets no mecânica que for farmar, e completar a Fortaleza para os pontos do Atlas.
+
+## 08/12/2026 — Movimentos humanos (guia do João) + sessão ao vivo
+- **Guia de movimentos humanos** (`guia-movimentos-humanos.md`, de João, 08/12/2026): a IA não pode ser perfeita/repetitiva. Aplicado em `ia-visual-poe2.py` (config `execucao`), com os gates de segurança do pai — **nunca em rajada, crítico, revidar ou defesa contra chefe**.
+- **Antes → depois (valores):**
+  - Reação: 250 ms fixo → **aleatório 180–450 ms** (`random.uniform(0.18, 0.45)`), só no 1º golpe de inimigo novo / exploração. Antes o guia antigo dizia 200–400 ms; o trecho `reacao-humana.py` do João fixa 180–450 ms.
+  - Desvio na mira/aproximação: não existia → **±12 px** (`random.randint(-12, 12)` em x e y do centro do inimigo), só quando o inimigo está a mais de 180 px. O desvio entra no vetor de movimento e na mira do combate próximo.
+  - Hesitação: 4% (200 ms fixos) → **12% (0,25–0,6 s aleatórios)**, antes do 1º golpe do combo, fora de combate crítico/rajada/revidar/chefe.
+  - Sequência variável: não existia → **aproximar/atacar/recuar em ordens diferentes** (3 sequências possíveis, sorteada por engajamento), só quando seguro (HP ≥ 70%, sem chefe, sem dano, sem combo travado); o combo sempre começa em até 5 ticks.
+  - Mantido: variação de ângulo na aproximação ≤ 5 graus.
+- **Testes:** `test_novo.py` — 392/392 passando (eram 382). Testes novos: faixa de reação 180–450 ms, desvio ≤ ~4 graus com magnitude quase preservada, combo em até 5 ticks com sequência, e sem sequência contra chefe. O teste antigo de história que esperava "Cruel" no `falta` foi corrigido para o modelo 1.0 (6 atos, sem Cruel).
+- **Controle virtual morto (causa raiz do dia):** Steam Input tinha religado para o PoE 2 (`UseSteamControllerConfig=1` no bloco 2694490 do `localconfig.vdf`) e o jogo voltou para CLIQUE PARA SE MOVER com Detecção Automática ligada — o controle virtual foi ignorado das 05:54 às 07:14, e o personagem não se moveu em nenhum print. Correção: fechar jogo + Steam, regex 1→0 só no bloco 2694490, `user_input_mode=gamepad`, Detecção Automática DESLIGADA. Verificado 07:14: prompts de controle na tela de login/seleção e o stick move o personagem.
+- **Foco:** ESC/teclado só chegam ao jogo se ele for trazido para frente no MESMO processo (`tecla-esc-foco.py`); o jogo perde o foco fácil (captura de tela, teste XInput, janela do Terminal do feeder) — sempre `MuseTrazerJogo` antes de qualquer input. O mouse funciona no jogo mesmo em modo controle (clique move o personagem), mas volta o modo para mouse se a Detecção Automática estiver ligada.
+- **Morte 07:15 (rodada 07:10–07:15, 280 s):** controle funcionando — 24,5 ataques/min (antes 0), travadas 7 (antes 22), pontos −12 → 97 — mas o Darkmaister morreu ao sul do checkpoint por rajadas do chefe de −31%/−46%/−43% num tick (esqueletos verdes). Aprendizado pós-morte persistido: afastar após rajada 2,5 s, frasco de vida contra chefe 95%. Reviveu na 1ª tentativa com o reviver-feeder (D-pad BAIXO 600 ms + A 800 ms), vivo no checkpoint do Vale com HP cheio às 07:36.
+- **Caravana calibrada:** pin `Caravana Ardura [167, 731]` no `waypoint.pins` (calibrado pela IA) — panear D-pad ESQUERDA no painel para vê-lo. Keth não é pin de waypoint: chega-se pela Caravana, na mesa do Mapa do Deserto.
+
+## 08/12/2026 — Correções binárias (pedido do João)
+- **Interpretação aplicada:** "correções binárias" = cada detector/decisão da IA vira um SIM/NÃO claro, com chave liga/desliga e limiar único — sem meio-termo. Se o João queria outro sentido (ex.: correção de código binário/executável), fica registrado aqui: foi aplicado o sentido de decisões binárias nos detectores.
+- **O que foi feito em `ia-visual-poe2.py`:**
+  - Nova seção de config `binario`: `inimigo_barra`, `inimigo_movimento`, `inimigo_dano` (todas True por padrão) — fonte desligada contribui 0,0 na confiança.
+  - `confianca_inimigo(..., fontes=None)`: aceita as chaves; `None` = todas ligadas (comportamento antigo preservado).
+  - Nova função `decisoes_binarias(cfg, ...)`: devolve os 9 SIM/NÃO de uma vez, lendo os limiares das seções de origem — inimigo (confiança ≥ 0,6), chefe, perigo (rajada ≥ 10% há ≤ 10 s), crítico (HP < 25% ou mana < 10%), pode_interagir (HP ≥ 50% e sem dano), travado (≥ 1,2 s sem se mover), chefe_colado (chefe ≤ 200 px), pode_atacar (inimigo E NÃO perigo E NÃO crítico), deve_fugir (crítico OU perigo).
+  - O `decidir()` calcula `self.binario` a cada tick (logo após o hostil estabilizado) e o overlay mostra os 9 SIM/NÃO numa linha própria `BIN: I-S P-N C-N A-S F-N` (I=inimigo, P=perigo, C=crítico, A=pode atacar, F=deve fugir; S=SIM, N=NÃO) — a linha própria foi necessária porque na linha de sensores o texto era cortado pela largura fixa do overlay (visto ao vivo em 08/12/2026).
+- **Testes:** `test_novo.py` — 410/410 passando (eram 392; +18 testes novos: fontes desligadas, limites exatos 0,59/0,60, 9%/10%, 10 s/11 s, 24%/26%, 1,19 s/1,2 s, 199/201 px, integração ao vivo com fonte desligada, overlay com BIN).
+- **Sincronizado no PC** junto com o código de movimentos humanos (SHA verificado).
+
+## 08/12/2026 — Rajada falsa ("RAJ -81%") + spam de frasco (pedido do João)
+- **Problema 1 — "RAJ -81%" suspeito:** uma queda de HP de 81% num tick só, com o HP depois em 64%, não fecha a conta — era leitura errada do orbe (o orbe pisca e o HP lê ~0 por 1 frame). O código antigo tratava QUALQUER queda ≥ 10% num tick como rajada de verdade: recuava, marcava `frasco_urgente` e alimentava o aprendizado pós-morte ("frasco tardio") com dados falsos.
+- **Correção — confirmação binária de rajada (2 ticks):** a queda do 1º tick vira só SUSPEITA (log "RAJADA SUSPEITA", sem recuo nem frasco). No tick seguinte, se o HP continuar baixo (não voltou mais da metade da queda) a rajada CONFIRMA (recuo + frasco urgente, com a queda real medida); se voltou, é leitura FALSA — ignorada e contada em `n_rajada_falsa` (vai para o resumo da rodada). A resposta atrasa só 1 tick (~80 ms).
+- **Problema 2 — frasco de vida em spam com HP em 81% sem inimigo:** duas causas. (a) O aprendizado pós-morte empurrava o limiar do frasco contra chefe para 95% — o frasco saía aos 94% de HP. (b) Fora de combate o frasco saía com HP < 85% mesmo sem ninguém por perto (as cargas só voltam matando).
+- **Correção:** teto do aprendizado `hp_vida_chefe` 95% → **90%** (limite do config também 0,98 → 0,90); **guarda anti-spam** — fora de combate (sem inimigo/chefe/rajada, pelos SIM/NÃO binários) o frasco de vida só sai com HP < 60%; em combate valem os limiares normais (85% / 90% contra chefe).
+- **Testes:** `test_novo.py` — 415/415 passando (eram 410). Testes novos: queda de 81% sozinha não recua + vira falsa (n=1); queda real de 30% confirma no tick seguinte (recua + frasco urgente); frasco não sai fora de combate com HP 81%; 15 testes antigos de rajada imediata foram adaptados ao novo fluxo de 2 ticks (suspeita + confirmação).
+- **Onde foi usado o código binário (pedido do João — "use o código binário junto aos scripts e plugins"):** as correções usam os SIM/NÃO de `decisoes_binarias()` — a guarda do frasco lê `binario["perigo"]` (rajada confirmada) e a confirmação de rajada alimenta `ult_rajada_pct`, que é a entrada de `perigo`/`deve_fugir`/`pode_atacar`. O `n_rajada_falsa` entra no resumo da rodada (`atualizacao_3min`). Nada foi mudado no feeder, no reviver ou no OCR — os erros estavam na decisão da IA, não neles.
+
+## 08/12/2026 — Agent Reach (escolha do João: começar por ele)
+- **Escolha do João (09:16 -03):** começar pelo Agent Reach, antes de FreeLLMAPI e Ponytail.
+- **Projeto correto:** Panniantong/Agent-Reach, MIT, CLI Python só de LEITURA (YouTube, GitHub, Reddit, web, com transcrições de vídeos). Nunca posta/comenta. **NUNCA instalar com `pip install agent-reach`** — o pacote PyPI com esse nome é outro projeto.
+- **Instalação — BLOQUEADA nesta sessão:** `agent-reach` não estava instalado (comando não encontrado, `~/.agent-reach` inexistente) e a guia de instalação buscada na web foi sinalizada pela verificação de segurança do sistema, que proibiu seguir/executar o conteúdo daquele documento. **Nada foi instalado** (nem uv, nem o pacote, nem FreeLLMAPI/Ponytail). Pendente: decisão do pai/João sobre prosseguir com a instalação pelo caminho oficial do GitHub.
+- **Função cumprida por outro meio:** o aprendizado que o Agent Reach faria (ler guias/transcrições da web) foi feito nesta sessão por busca web direta, sem instalar nada. Fontes: Mobalytics (Act 2 + Slam Titan), Exiled Ascendants (Slam Warrior), metabot.gg + Fextralife (Goldrim), Odealo (Act 2).
+- **Goldrim — solução em 1 slot para o raio em 1%:** Felt Cap único, Nv. 10, 17 DES, +(25–35)% a todas as resistências elementais, +(30–50) evasão, +10% raridade. Drop aleatório mundial a partir de área Nv. 10, sem fonte específica; pode sair de Orb of Chance num Felt Cap. Com +35%, o raio do Darkmaister vai de 1% para 36% e a vida efetiva contra raio sobe de 774 para ~1197. Prioridade máxima de pickup/equip quando aparecer.
+- **Bônus permanente de raio:** +10% resistência a raio nas Sisters of Garukhan, Spires of Deshar — ativar o santuário antes de matar Torgul; depois todas as estátuas acordam. Permanente, não ocupa slot; rota obrigatória depois de Keth.
+- **Combo contra chefes (confirmado por 2 guias):** Terremoto no chão do chefe + Golpe com Maça (X) enquanto o chão espera explodir, recastar ao expirar; chefe Primed for Stun (anel amarelo) → Esmaga-Ossos (RB) e depois os 2 golpes da Pancada Giratória (o 2º dói mais em atordoado). No Ato 2, Salto Impactante (LB) com suporte Brink substitui a Pancada para abrir o combo + Esmaga-Ossos.
+- **Ordem dos 3 ramos do Mapa do Deserto:** 1) Mastodon Badlands → Bone Pits (relíquia do Sol); 2) Keth → Cidade Perdida → Buried Shrines (Essência da Água); 3) Vale dos Titãs → Titan Grotto (Rubi da Chama). Keth antes do Vale dá as 2 relíquias antes do altar e melhora drops de gemas.
+- **Nível para Jamanra:** chegar a pelo menos Nv. 28,5 antes da luta final do Ato 2, senão há penalidade de XP no Ato 3.
+- Registrado também em `sabedoria-poe2.json` (seção `agent_reach` + regras `goldrim`, `bonus_permanente_raio`, `combo_chefe_terremoto`, `ordem_ato2` — 30 regras no total).
+- **Decisão do João (09:18 -03): pular o Agent Reach.** Não instalar o Agent Reach; seguir com busca web direta para o aprendizado de guias/transcrições de PoE 2, como já estava funcionando. FreeLLMAPI e Ponytail também não instalados.
+
+## 08/12/2026 — Analisador de Partidas Gravadas (rodada 8 da IA, vídeo 148,7 s)
+
+Fonte: `~/workspace/poe2/video-ia-poe2-rodada8.mp4` (1280x720, 15 fps, Vale dos Titãs, Darkmaister Nv. 27). Relatório JSON: `~/workspace/poe2/relatorio_rodada8_20261208.json` (v2 corrigida). Análise offline, zero interação com o jogo.
+
+### O script do João (`analisador-partidas-gravadas.py`) — como funciona e o limite real
+- YOLOv8n (`ultralytics`), conf 0.6, analisa a cada 5 quadros, redimensiona para 640x360, dicas no dicionário `DICAS_COMBATE` (vida baixa, muitos inimigos, chefe, frasco, parado), salva relatório JSON.
+- **Limite confirmado por leitura do código:** em `analisar_quadro()` toda a lógica de detecção está comentada — nenhuma dica é adicionada de fato. O YOLOv8n genérico só reconhece classes COCO (pessoa etc.), não barra de vida, inimigos, chefes ou frascos do PoE 2. Rodar como está gera relatório vazio (`[]`).
+- **Instalação do ultralytics FALHOU 2x (não é bloqueio de rede):** (1) `pip install --user` recusado pelo PEP 668 (ambiente gerenciado); (2) venv em `/tmp` falhou com `OSError: [Errno 28] No space left on device` — `/tmp` é um tmpfs de só 512M e o torch não cabe (o venv ficou com 15M). Pendente: instalar num venv em `~/workspace` (disco com 121G livres) ou com `--break-system-packages`. Mesmo instalando, o script como está só provaria o relatório vazio — o trabalho real é treinar/detectar por visão clássica (abaixo).
+
+### O que foi medido (visão clássica OpenCV, método corrigido — precisão exigida pelo João)
+- **v1 SUPERSEDEDA (erro de até 30 pontos):** usava a razão de pixels vermelhos do piloto (calibrada p/ 1440x900) e media 87% em t=40 quando o jogo mostrava Vida 374/652 = 57,4%.
+- **v2 (método final):** HP = altura de preenchimento do orbe (linhas com fração vermelha >0,3 em x 20-150, y 580-715), calibrado contra o texto `Vida X/652` do próprio jogo lido em quadros: 652/652 → 56 linhas; 565/652 → 59; 460/652 → 39; 374/652 → 23. Fórmula: HP = 57,4 + (linhas−23)/1,23. Satura em ≥~87% (topo do orbe é arredondado — não distingue 87–100%). Erro estimado ±5 pontos abaixo de 87%.
+- **Correção de rótulos:** os quadros extraídos com `ffmpeg fps=1/5` vieram deslocados ~+2–3 s (f_009 ≠ t=40, é t~43; f_010 é t~47). Tempos abaixo são os corrigidos por casamento da altura do orbe com a série de 1 s. O quadro do inventário (t=104) veio direto do vídeo e está certo.
+- Mana: razão azul do orbe (calibração do piloto) — conferida: 0,95–0,97 vs overlay 97–98%. Chefe: fração vermelha >0,04 na região da barra do topo (limiar 0,02 dava falso positivo com o texto "PORTAL"). Inimigos: barras vermelhas finas (w 16–90, h 2–6, proporção ≥4) — máx. 1 simultânea na rodada toda.
+
+### O que aconteceu na rodada 8 (tudo com evidência de quadro)
+- **A rodada foi um duelo contra o Gigante Ambulante** (barra de chefe presente em 109 dos 149 segundos). Quase não houve packs: máx. 1 barra de inimigo por vez; "muitos inimigos" nunca aconteceu.
+- **Rajada t~38–42:** HP ~86% → ~55% em ~4 s (mínimo medido ~55% em t=42; texto do jogo 374/652 = 57,4% em t~43). O overlay registrou `RAJ -63%` e a ação `RECUPERAR LONGE fugir` (t~47) — mas **-63% não foi reproduzido** na série de 1 s (maior queda: ~31 pontos); pode refletir leituras entre amostras ou a calibração do piloto. Não usar -63% como número medido por esta análise.
+- **Recuperações rápidas de HP (compatível com frasco, uso não confirmado por OCR):** t~46 (60% → 74% em 2 s) e t~94 (73% → 86% em 2 s). Frascos: 7 e 7 cargas no início, 6 e 7 no fim — compatível com uso, não é prova (cargas recarregam ao matar).
+- **⚠️ Inventário aberto com HP crítico (t=104–106):** inventário aberto por 3 s com overlay HP 5,7% e chefe por perto; orbe coberto → HP/mana sem leitura (a IA ficou cega no pior momento). HP 0% da v1 era artefato disso — **morte NÃO confirmada**. Após fechar, HP voltou a ~86% (t=107–108). Regra nova em `sabedoria-poe2.json` (`inventario_hp_critico`): nunca abrir inventário com HP crítico ou chefe na tela; só com HP ≥70% e longe do chefe.
+- **⚠️ O HP do overlay DIVERGE do jogo em quedas rápidas:** t~43 overlay 29,9% vs jogo 374/652 (57,4%) — 27 pontos; t~65 overlay 98,9% vs jogo 565/652 (86,7%) — 12 pontos; t~47 e t~87–88 diferiram ≤2 pontos. Regra nova (`overlay_hp_diverge`): antes de concluir HP crítico ou morte, conferir o texto `Vida X/652` do jogo, não só o overlay; não registrar morte sem Vida em 0 ou tela de morte.
+- **"Parado 13 s" (t~77–89) era artefato do método:** bordas quase paradas, mas o overlay no quadro de t~87–88 mostra ação `WAYPOINT viajar (mouse)` + "parede — desvio 90° (fuga de canto)" num canto escuro — o método de bordas subestima movimento em canto escuro. Não concluir que o piloto ficou parado. Escudo ficou em 0/113 durante quase toda a luta (só recarregou no fim: 60/113).
+- **Desfecho:** o vídeo termina aos 148,7 s no meio do combate — Darkmaister com Vida 652/652 (100%), Escudo 60/113, lutando contra o raro **Espreitador das Dunas** (barra no topo, mana 75,7%, ação `ATACAR APROXIMAR LB salto`). Nenhuma morte no vídeo. O Gigante Ambulante já não aparece no fim.
+
+### O que falta
+1. Instalar ultralytics/YOLO num venv em `~/workspace` (não em `/tmp`, que só tem 512M) e rodar o script original para confirmar empiricamente o relatório vazio.
+2. Treinar um modelo próprio (ou detectores por visão clássica, como os já usados aqui) para reconhecer barra de vida, inimigos, chefes e frascos do PoE 2 — é o que o próprio script admite que falta.
+3. Corrigir no piloto: (a) não abrir inventário com HP baixo/chefe perto; (b) validar HP contra o texto `Vida X/652` antes de decidir morte/HP crítico; (c) o detector de "parado" por bordas falha em canto escuro — cruzar com a ação do overlay antes de concluir.
+
+## 08/12/2026 — Reel: 3 plugins gratuitos do Claude Code (Gabriel Ventura)
+- Fonte: https://www.instagram.com/reel/DgdQbixRFqf/ — Gabriel Ventura @gabrielventurads, postado 02/12/2026, 1685 likes, hashtags #claudecode #inteligenciaartificial #programacao.
+- **1. Ponytail** (DietrichGebert/ponytail, MIT, v5.3.3, ~206.945 stars): um arquivo só, `skills/ponytail/SKILL.md` — faz o agente pensar como o desenvolvedor sênior mais preguiçoso: reutilizar o que existe → stdlib → mínimo que funciona. Benchmark próprio do autor (Claude Code, Opus 5.5, 39 tarefas, 5 runs cada): -53% código, -41% tempo, -26% custo, -45% tokens; 98% da lógica arriscada com teste (vs 68% sem). Números do autor, não garantia. **Já aplicado aqui como regra de desenvolvimento, não como plugin instalado** — não usamos Claude Code.
+- **2. gstack** (github.com/garrytan/gstack, MIT, setup do Garry Tan, CEO da Y Combinator): 23 skills/slash commands em loop Think → Plan → Build → Review → Test → Ship → Reflect, cada um com uma persona (CEO, designer, eng manager, reviewer, QA, CSO de segurança OWASP+STRIDE, release). Instalação via clone em `~/.claude/skills/gstack` + setup; precisa do Claude Code como host. **Não instalado aqui.** O que aproveitamos: o loop como disciplina — pensar/planejar antes de codar, revisar/testar/relatar depois (já fazemos em parte com testes + autoavaliação); adotar `/review` e `/cso` como checklist mental antes de sincronizar ao PC.
+- **3. Claude Code Setup** (oficial Anthropic, `anthropics/claude-plugins-official`, skill `claude-automation-recommender`): **só leitura** — analisa o projeto e recomenda 1–2 automações por categoria (hooks, skills, MCP, subagentes, slash commands), não muda nada sem permissão. Instalação: `/plugin install claude-code-setup@claude-plugins-official`, só no Claude Code. **Não instalado aqui.** O que aproveitamos como ideia: a mesma auditoria manual — o que falta no projeto: teste antes do sync (já fazemos), revisor paralelo e bloqueio de edição de arquivos sensíveis (chave SSH, credenciais).
+- **Conclusão:** nenhum dos 3 muda o jogo em si — são ferramentas de desenvolvimento, não de visão/jogo. O aproveitado: Ponytail (já em uso), o loop do gstack como disciplina e a auditoria read-only do Claude Code Setup como checklist. Nada a instalar no Muse/PC por enquanto. Registrado em `sabedoria-poe2.json` > `plugins_claude_code` + regra `processo_gstack`.

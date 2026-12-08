@@ -1,14 +1,26 @@
 {
   "_comentario": "CONFIG DA IA VISUAL — PoE 2 (Darkmaister). Editavel pelo Joao: mude um valor, salve o arquivo e a proxima rodada ja usa o novo valor. Nao precisa mexer no codigo. Se um valor estiver fora do limite, a IA usa o limite mais proximo e avisa no log. Se o arquivo estiver invalido, a IA usa os valores padrao e avisa no log. NUNCA apague uma chave — so mude o numero/texto depois dos dois pontos.",
   "combo": {
-    "_doc": "Combo Y (Pancada) -> RB (Esmaga) -> X (Golpe). Pausa entre combos evita bater sem parar. Contra chefe o respiro e maior (2 s de lado com escudo). REVIDAR: apanhando de inimigo confirmado, bate de volta na hora — so com HP >= revidar_hp_min e mana >= revidar_mana_min; com HP abaixo disso foge/recupera primeiro. MUITO PROXIMO: inimigo colado (dist <= dist_muito_proximo_px) ataca na hora, sem esperar a pausa entre combos, e a B4 mostra 'ATACAR INIMIGO MUITO PROXIMO'.",
-    "pausa_entre_combos_s": 0.8,
-    "respiro_chefe_s": 2.0,
+    "_doc": "Rotacao de poderes Y (Pancada) -> RB (Esmaga) -> X (Golpe) -> A (ataque basico) -> B (Investida com Escudo). ANTES era so Y->RB->X: A e B nunca eram usados em combate — por isso demorava para usar os poderes de A e B. sequencia e editavel (so botoes Y/RB/X/A/B/LB). passo_ms = quanto tempo cada botao fica segurado (170 ms). Pausa entre combos evita bater sem parar. Contra chefe o respiro e de lado com escudo. REVIDAR: apanhando de inimigo confirmado, bate de volta na hora — so com HP >= revidar_hp_min e mana >= revidar_mana_min; com HP abaixo disso foge/recupera primeiro. MUITO PROXIMO: inimigo colado (dist <= dist_muito_proximo_px) ataca na hora, sem esperar a pausa entre combos, e a B4 mostra 'ATACAR INIMIGO MUITO PROXIMO'.",
+    "sequencia": [
+      "Y",
+      "RB",
+      "X",
+      "A",
+      "B"
+    ],
+    "passo_ms": 170,
+    "pausa_entre_combos_s": 0.4,
+    "respiro_chefe_s": 1.2,
+    "respiro_chefe_hp_alto_s": 0.4,
     "revidar_hp_min": 0.5,
     "revidar_mana_min": 0.15,
-    "pausa_multi_s": 0.3,
+    "pausa_multi_s": 0.2,
     "b5_min_inimigos": 3,
-    "dist_muito_proximo_px": 150
+    "dist_muito_proximo_px": 150,
+    "guarda_pausa_chefe": true,
+    "flanco_chefe_graus": 35,
+    "indice_chefe": 2
   },
   "equipar": {
     "_doc": "Equipar item unico melhor que o atual (por tier + tamanho na grade + requisito em vermelho). NUNCA equipa anel 1x1 (o Pecado Original e anel — so o Joao troca) e nunca equipa arma 2M (DPS nao verificavel sem OCR). So 1 tentativa por rodada, so sem inimigo por perto e com HP >= 70%. O botao de inventario do controle NAO esta confirmado (a View abriu o mapa) — por isso a maquina aborta se a tela pausar.",
@@ -28,10 +40,13 @@
     "mana_critico": 0.1
   },
   "geral": {
-    "_doc": "Configuracao geral da rodada.",
+    "_doc": "Configuracao geral da rodada. tick_ms = meta do loop em ms (60; era 100 fixo — decidir() mede 0,01 ms, o atraso estava no tick/visao). saida_checkpoint_s = segundos no inicio da rodada sem parar para bau/item (chefe ronda o checkpoint). modo_historia = historia acima de farm (segue o marcador da missao, item comum fica no chao, painel do waypoint segura 10 s para calibrar).",
     "duracao_s": 600,
     "modo": "jogar",
-    "rumo": "OSO"
+    "rumo": "OSO",
+    "tick_ms": 60,
+    "saida_checkpoint_s": 20,
+    "modo_historia": true
   },
   "mouse": {
     "_doc": "MOUSE VIRTUAL (alem do controle ViGEm): mouse de verdade via pynput, com movimento humano em curva. So para MENUS e INVENTARIO — nunca move o personagem no mundo (isso e so o controle analogico). Comandos editaveis: ligue/desligue cada um com true/false. mover_ms = duracao do movimento em milissegundos. O inventario abre com a tecla I (confirmado no config do jogo) quando a View do controle abre o mapa em vez do inventario; equipar e com botao direito no item (o PoE 2 equipa com clique direito no inventario).",
@@ -39,10 +54,10 @@
     "centro_x": 720,
     "centro_y": 450,
     "comandos": {
-      "botao_direito": true,
+      "mover": true,
       "clicar": true,
       "duplo_clique": false,
-      "mover": true,
+      "botao_direito": true,
       "rolar": false
     },
     "mover_ms": 400
@@ -55,7 +70,7 @@
     "tempo_travado_s": 1.2
   },
   "sensor": {
-    "_doc": "Sensor de inimigo (barra vermelha). SIM so quando: barra PERTO (ate distancia_max_px) OU dano confirmado no HP. Regra do Joao (16/12/2026): so atacar com inimigo confirmado.",
+    "_doc": "Sensor de inimigo (barra vermelha). SIM so quando: barra PERTO (ate distancia_max_px) OU dano confirmado no HP. Regra do Joao (16/12/2026): so atacar com inimigo confirmado. confianca_min (08/12/2026, confianca-06.py): so confirma inimigo com confianca >= 0.6 (barra 2 leituras = 0.7; movimento sozinho 2 = 0.5, rejeitado). iou_min: barras com IoU >= 0.7 sao a mesma deteccao (deduplicacao).",
     "barra_area_max": 600,
     "barra_area_min": 20,
     "barra_aspecto_min": 4.0,
@@ -67,15 +82,74 @@
     "distancia_max_px": 250,
     "estabilidade_px": 80,
     "leituras_confirmar": 2,
-    "tempo_sem_confirmacao_s": 2.5
+    "tempo_sem_confirmacao_s": 2.5,
+    "confianca_min": 0.6,
+    "iou_min": 0.7
   },
   "sobrevivencia": {
-    "_doc": "Sobrevivencia acima de tudo. Rajada = queda brusca de HP num tick (ex.: -22% do chefe Maraketh). Apos rajada a IA afasta com LB+RT e bebe frasco urgente. RECUPERAR LONGE: com HP baixo foge para longe e so volta com HP >= hp_voltar_luta e 4 s sem dano.",
-    "afastar_chefe_s": 4.0,
+    "_doc": "Sobrevivencia acima de tudo. Rajada = queda brusca de HP num tick (ex.: -22% do chefe Maraketh). Apos rajada a IA afasta com LB+RT e bebe frasco urgente. DEFESA CURTA (Joao 18:33): afastar apos rajada dura so 1,0 s com HP >= 70% (2,5 s com HP < 70%) e a janela de ataque abre 0,8 s depois da rajada — antes era 2 s / 4 s e 1,5 s, e a defesa se renovava sem parar. RECUPERAR LONGE: com HP baixo foge para longe e so volta com HP >= hp_voltar_luta e 4 s sem dano.",
+    "afastar_chefe_s": 2.5,
+    "afastar_chefe_hp_alto_s": 1.0,
     "hp_recuperar": 0.35,
     "hp_recuperar_chefe": 0.6,
     "hp_voltar_luta": 0.7,
     "rajada_min": 0.1,
-    "janela_ataque_s": 1.5
+    "janela_ataque_s": 0.8,
+    "rolar_atraves_chefe": true,
+    "rolar_atraves_dist_px": 200
+  },
+  "missao": {
+    "passo": 0,
+    "_doc": "Missao principal (Joao, 07/12/2026 18:01): passo atual da missao A Cidade das Sete Aguas (0 = Vale dos Titas -> Keth). O passo e salvo em ia-visual-missao.json e avancado ao entrar numa zona nova; edite aqui so para CORRIGIR o passo se a IA avancou errado."
+  },
+  "interagiveis": {
+    "_doc": "BAUS/OBJETOS (Joao 07/12/2026 18:57): bau, barril, vaso, santuario, alavanca, portal e waypoint usam o prompt verde do botao A. hp_min = so interage com HP >= 50% e sem dano; max_tentativas = A's no mesmo ponto antes de bloquear ate o fim da rodada. tempo_aproximar_s/max_ciclos_falhos = prazo para CHEGAR perto do objeto (8 s, 2 ciclos — o frasco atras da pedra do checkpoint nunca chegava perto e a IA andava em loop); 1o ciclo so ignora 30 s, 2o bloqueia a celula na rodada.",
+    "hp_min": 0.5,
+    "max_tentativas": 3,
+    "tempo_aproximar_s": 8.0,
+    "max_ciclos_falhos": 2
+  },
+  "talentos": {
+    "_doc": "TALENTOS (Joao 07/12/2026 18:58): aplicar_sozinho NUNCA pode ser True — a IA so le a arvore e recomenda a ordem (vida, raio, forca/dano, armadura, joia). So o Joao aprova e aplica.",
+    "aplicar_sozinho": false
+  },
+  "waypoint": {
+    "pins": {
+      "Vale dos Titãs": [
+        722,
+        415
+      ]
+    },
+    "destino": "Keth",
+    "seguir_marcador_azul": true,
+    "navegar_mouse": true,
+    "_doc": "Pins do painel PONTOS DE CONTROLE (1440x900, vista padrao ao abrir). Vale dos Titas (norte, checkpoint do Lich): [722,415] medido no print 02:18 08/12/2026. O 2o pin da vista padrao (sul do Vale): [722,755] — mesmo zona, nao cabe na chave por zona (guardado na sabedoria). Caravana Ardura CALIBRADA [167,731] (a oeste, fora da vista inicial — panear com D-pad ESQUERDA no painel). Keth NAO e pin de waypoint: chega-se pela Caravana, na mesa do Mapa do Deserto (maquina nova, pendente). dist_chegada_px (08/12/2026): com o azul a menos que isso no minimapa, chegou no waypoint — nao seguir o azul (empurra para dentro da pedra). [08/12/2026: pin da Caravana LIMPO para recalibrar no painel - o [167,731] era de uma vista paneada para o oeste e o clique errava na vista padrao. A IA recalibra paneando para o oeste.] [08/12/2026 rodada 19: pin da Caravana LIMPO DE NOVO — o [172,736] era falso (calibrado sobre a tela do mundo com a barra do chefe, nao sobre o painel); a IA recalibra paneando para o oeste no painel real.]",
+    "dist_chegada_px": 45
+  },
+  "execucao": {
+    "_doc": "HUMANIZACAO (guia movimentos humanos, 08/12/2026, de João): a IA nao pode ser perfeita/repetitiva. tempo_reacao_min/max_ms = espera aleatoria 180-450 ms entre ver um inimigo novo e o 1o golpe (SO no 1o golpe/exploracao; NUNCA em rajada, critico, revidar ou chefe); hesitacao_prob 12% = pausa 250-600 ms antes do 1o golpe do combo (fora de combate critico/rajada/revidar/chefe); desvio_alvo_px = +-12 px na mira/aproximacao; sequencias_variaveis = aproximar/atacar/recuar em ordens diferentes quando seguro (nunca em rajada/critico/revidar/chefe); variacao_aproximar_graus = o caminho ate o inimigo erra o angulo em ate 5 graus.",
+    "humano": true,
+    "tempo_reacao_min_ms": 180,
+    "tempo_reacao_max_ms": 450,
+    "hesitacao_prob": 0.12,
+    "hesitacao_min_ms": 250,
+    "hesitacao_max_ms": 600,
+    "variacao_aproximar_graus": 5,
+    "desvio_alvo_px": 12,
+    "sequencias_variaveis": true
+  },
+  "aprendizado": {
+    "_doc": "TAXA DE APRENDIZADO (glossario IA, 08/12/2026): quanto o ajuste pos-morte muda por morte. 1.0 = passo atual (afastar +0,5 s, frasco +2%). Taxa alta demais oscila e nao aprende bem; baixa demais aprende devagar.",
+    "taxa": 1.0
+  },
+  "ocr": {
+    "ativado": true,
+    "intervalo_missao_s": 180,
+    "_doc": "OCR (08/12/2026 — frente 3): tesseract 5.4 no PC (winget UB-Mannheim.TesseractOCR). ativado=False desliga o OCR (a IA volta a jogar so por cor). intervalo_missao_s = a cada quantos segundos le o rastreador de missoes (coluna direita) — fora do tick, numa thread; o tick nunca espera o OCR."
+  },
+  "binario": {
+    "inimigo_barra": true,
+    "inimigo_movimento": true,
+    "inimigo_dano": true
   }
 }

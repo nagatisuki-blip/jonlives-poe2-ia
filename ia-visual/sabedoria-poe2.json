@@ -1,7 +1,9 @@
 {
-  "atualizado_em": "2026-12-07T17:15:00-03:00",
+  "atualizado_em": "2026-12-08 Agent Reach (aprendizado via busca web; instalacao bloqueada, ver agent_reach)",
   "equipamento": {
     "comprar_com_ouro": [
+      "charme antidoto (Antidote Charm, remove veneno — serpentes de Keth)",
+      "charme de topazio (Topaz Charm, +25% raio por 4 s ao tomar dano de raio — remedio imediato enquanto nao ha anel de topazio/Goldrim)",
       "anel de topazio com resistencia a raio + vida maxima (prioridade 1)",
       "botas com velocidade de movimento + vida (prioridade 2)",
       "maca de 2 maos com dano fisico adicionado + % dano fisico + velocidade de ataque",
@@ -38,7 +40,28 @@
     "https://gamerant.com/path-of-exile-2-poe2-warrior-leveling-build-passives-skills-gear/",
     "https://exiledascendants.com/poe2/leveling-guides/warrior-slams",
     "https://youtu.be/Y8oW6ENGrCk",
-    "https://youtu.be/uU8zZfqNvUM"
+    "https://youtu.be/uU8zZfqNvUM",
+    "https://pathofexile2.wiki.fextralife.com/Path_of_Exile_2_Wiki",
+    "https://pathofexile2.wiki.fextralife.com/Warrior",
+    "https://pathofexile2.wiki.fextralife.com/Herald+of+Ash",
+    "https://pathofexile2.wiki.fextralife.com/Rolling+Slam",
+    "https://pathofexile2.wiki.fextralife.com/Skills",
+    "https://pathofexile2.wiki.fextralife.com/Gemcutting",
+    "https://www.poe2wiki.net/index.php?title=Resistance",
+    "https://www.poe2wiki.net/index.php?title=Charm",
+    "https://raiddex.com/en/path-of-exile-2/guides/resistances",
+    "https://raiddex.com/en/path-of-exile-2/guides/flasks-charms",
+    "https://holywizy.com/guides/path-of-exile-2-walkthrough-act-2-vastiri-jamanra/",
+    "https://www.youtube.com/watch?v=svv8OBfJI_8",
+    "https://www.youtube.com/watch?v=kvxQ4YA5HRI",
+    "https://www.youtube.com/watch?v=OVXaAQSE0Xw",
+    "https://www.youtube.com/watch?v=0WiZq-ClF3I",
+    "https://www.youtube.com/watch?v=nzw9n22NEtQ",
+    "https://www.youtube.com/watch?v=Wvk4KCzJI4M",
+    "https://www.youtube.com/watch?v=5Fz5QC-eZII",
+    "https://www.instagram.com/reel/Dgqc9JOhnA_",
+    "https://www.instagram.com/reel/Dgp6lyEB957/",
+    "https://www.instagram.com/reel/Dgpm7mSo0lc/"
   ],
   "fontes_web": {
     "keth": {
@@ -85,7 +108,8 @@
       "gelo": 11,
       "raio": 1
     },
-    "vida": 640
+    "vida": 640,
+    "pontos_passivos_pendentes": "2 pontos (cruz dourada + 2 piscando em ~(987,767) acima da barra de habilidades) — ordem do Joao 07/12/2026: 1. Vida maxima, 2. Resistencia a raio, 3. Forca/dano com maca, 4. Armadura, 5. Soquete de joia"
   },
   "regras_decisao": {
     "azarian": {
@@ -101,6 +125,18 @@
         "X"
       ]
     },
+    "dps_nao_e_tudo": {
+      "descricao": "ERRO 12 — SO O DPS: baixar o DPS exibido usando uma gema de suporte que atinge MAIS inimigos pode melhorar a efetividade real em combate. O DPS do jogo nao captura todas as interacoes (area, atordoamento, limpeza de grupo). Nao trocar gema ou habilidade so porque o DPS caiu; testar na pratica. Aplicado ao Darkmaister: a Pancada Giratoria (Y, AoE) continua abrindo o combo mesmo com DPS exibido menor que o Golpe com Maca (X) — o combo julga por resultado real, nao por DPS de painel.",
+      "fonte": "Reel Zyraan @zyraantv — ERRO 12 - SO O DPS (instagram.com/reel/Dgqc9JOhnA_), 08/12/2026",
+      "avaliar_por": [
+        "tempo_kill_grupo",
+        "tempo_kill_chefe",
+        "mana_por_kill"
+      ],
+      "nao_avaliar_por": [
+        "dps_exibido_painel"
+      ]
+    },
     "escudo_recarrega": {
       "descricao": "Escudo de energia recarrega sozinho apos alguns segundos sem tomar dano. Com HP < 65% e 4 s sem dano, ficar parado ate 3 s para o escudo recarregar, em vez de continuar andando/atacando.",
       "fonte": "guia-aprendizado.md — Defesas"
@@ -110,7 +146,7 @@
       "fonte": "guia-aprendizado.md — Kabala"
     },
     "rajada_chefe": {
-      "descricao": "Queda de HP >= 10% num so tick e rajada de chefe (mergulho da Kabala, cone do Azarian): recuar na hora com Salto Impactante (LB) + Erguer Escudo (RT) e beber frasco se HP < 85%.",
+      "descricao": "Queda de HP >= 10% num so tick e rajada de chefe: recuar na hora com Salto Impactante (LB) + Erguer Escudo (RT) e beber frasco se HP < 85%. MEDIDO 07/12/2026 no Vale dos Titas: o Gigante Ambulante (chefe de fogo acampado no checkpoint) da -25% a -69% por tick (-33%, -69%, -52%, -37%, -44%, -32% registrados; -80% as 23:03) — 2 ticks matam antes de defesa/frasco/fuga funcionarem. 21 mortes em 07/12/2026, quase todas no checkpoint do Vale. Resistencia a raio em 1% = vida efetiva contra raio so 774.",
       "fonte": "guia-aprendizado.md — Kabala / Azarian"
     },
     "ritmo_combate": {
@@ -124,7 +160,110 @@
     "sobrevivencia_keth": {
       "descricao": "Em Keth, frasco de vida aos 85% de HP (nao esperar cair). Nao ficar parado no meio de veneno/areia viva. Recuar 4 s para o escudo recarregar quando HP < 65%. Parar sozinho se HP < 15%.",
       "fonte": "guia-aprendizado.md — Sobrevivencia"
-    }
+    },
+    "cancelar_segundo_golpe": {
+      "descricao": "Rolling Slam (Y) tem 2 golpes e o 2o e lento: bater 1x com Y e cancelar IMEDIATAMENTE no Boneshatter (RB) quando o inimigo fica Primed for Stun (anel amarelo). X so limpa o que sobrar. A IA ja faz isso (Y 1x por ciclo, RB no tick seguinte) — a wiki CONFIRMA, nao pede mudanca.",
+      "fonte": "Fextralife Wiki + Exiled Ascendants / GameRant / Mobalytics — guia-aprendizado.md Wiki Fextralife"
+    },
+    "chefe_rolar_atraves": {
+      "descricao": "Contra chefe, rolar ATRAVES dele / para o lado, nunca para tras em linha reta: sweeps, cones e mergulhos punem o recuo para tras. Ficar perto e circular por tras evita a maioria dos golpes frontais. Recuo para tras so com HP critico <25% ou para recarregar o escudo longe. IMPLEMENTADO 07/12/2026 23:46: rajada com chefe <= 200 px rola de lado (LB+RT); pausa entre combos levanta o escudo (RT); aproximacao com flanco de 35 graus, mira intacta.",
+      "fonte": "Fextralife Wiki + guias de chefes Ato 2 — guia-aprendizado.md Wiki Fextralife"
+    },
+    "escudo_quebra_postura": {
+      "descricao": "O escudo bloqueia todo dano vindo da frente, inclusive magias, mas encher o medidor de atordoamento do bloqueio QUEBRA A POSTURA e deixa vulneravel. Ataques com flash vermelho sao imbloqueaveis — desviar, nao bloquear. RT em rajadas curtas, nunca segurar o escudo indefinidamente contra chefe.",
+      "fonte": "Fextralife Wiki Warrior — guia-aprendizado.md Wiki Fextralife"
+    },
+    "charme_topazio": {
+      "descricao": "Topaz Charm (Nv. 5) no cinto: ao tomar dano de raio, +25% resistencia a raio por 4 s, automatico. E o remedio IMEDIATO para o raio em 1% enquanto nao ha Goldrim/anel de topazio. Antidote Charm (Nv. 24) contra veneno de Keth. A IA NAO equipa charme sozinha — recomendacao prioritaria para o Joao/equipar no inventario.",
+      "fonte": "Fextralife Wiki + poe2wiki Charm — guia-aprendizado.md Wiki Fextralife"
+    },
+    "terremoto_chefe": {
+      "descricao": "Rotacao de chefe sem Perfect Strike: Terremoto no chao -> bater com Golpe com Maca (X) enquanto o Chao Irregular espera explodir -> recastar Terremoto depois do aftershock. Perfect Strike (segurar ate a arma piscar branco-quente e soltar) e o matador de chefe — procurar a gema. Terremoto Nv. 5 ja existe, sem botao livre.",
+      "fonte": "Exiled Ascendants / Mobalytics — guia-aprendizado.md Wiki Fextralife"
+    },
+    "jamanra_abominacao": {
+      "descricao": "Chefe final do Ato 2 (Dreadnought). NAO mata de um golpe so: a morte vem de ficar com 30% de vida por 1 s sem frasco e levar mais um golpe. Tempestade de areia (15 s, dano sobe de ~30/s para ~500/s): ir IMEDIATO para tras da Asala — ela fica no canto superior-esquerdo ou inferior-esquerdo da arena; NAO bater no chefe durante a tempestade, matar so os atendentes fracos (o chefe pode explodir os corpos deles — dano de raio + choque); depois da tempestade o chefe demora segundos para se recuperar = janela segura de dano. ECONOMIZAR frascos: chegar na fase final com 3-5 cargas (as cargas recarregam na transicao para a fase 2, aos 65% de vida do chefe). Fase 2: pilares de raio + redemoinho juntos encurralam na borda — ir para o CENTRO da arena, nao para a borda; rolar ATRAVES dos perigos (nao da para rolar atraves do redemoinho). Overhead Sword Slam e o maior matador; Ten Thousand Spears e Machinegun Portals na fase 4. Ficar PERTO e ATRAS dele (os ataques miram a frente). Preparo: >= 700 de vida efetiva, >= 10/s de regen de vida, raio 50-75% (Irmas de Garukhan +10% antes da luta), frasco com 'ganhos de carga por segundo'. Fraqueza: fontes divergem (Game8 diz gelo, poe2db diz -30% fogo) — nao apostar num elemento so.",
+      "fonte": "YouTube SirGog 'POE 2 Act 2 Definitive Boss Guide: Jamanra' (https://www.youtube.com/watch?v=OVXaAQSE0Xw) + Mobalytics + Game8 — guia-aprendizado.md Videos YouTube 07/12/2026"
+    },
+    "abracar_parede": {
+      "descricao": "Em zona procedural, colar numa parede e seguir SEMPRE o mesmo lado dela ate a saida (a saida fica no canto oposto a entrada). Keth: saida oposta ao inicio, borda externa; Kabala fica a esquerda/direita de um azulejo em forma de cabeca. Cidade Perdida: 2 retangulos divididos por ponte em V — procurar a ponte nos cantos do 1o retangulo (Tumba Dourada: gema de espirito), no 2o ir direto ao fim (azulejo em forma de asa = chefe). Buried Shrines: 2 retangulos com 2 pontes gemeas, abracar a parede para o leste; Coracao de Keth tem azulejo em forma de coroa, depois de passagem estreita. Ordem dos 3 ramos do deserto: Badlands -> Keth -> Vale por ULTIMO (cada chefe final sobe o nivel dos ramos restantes — o Darkmaister ja fez o Vale primeiro, entao Keth esta mais dificil, mas com drops de gema melhores). Implementado no codigo: Movimentacao.explorar() usa o lado da parede (lado_parede, persistido) quando todos os rumos caem em setor punido, em vez de voltar 180°.",
+      "fonte": "YouTube Keyson 'Campaign Layouts: Quick & Dirty Tips | PoE 2 1.0' (https://www.youtube.com/watch?v=kvxQ4YA5HRI) + Mobalytics Campaign Layout Act 2 — guia-aprendizado.md Videos YouTube 07/12/2026"
+    },
+    "cancelar_animacao_escudo": {
+      "descricao": "O 2o golpe da Pancada e lento e o RB ja cancela ele (regra cancelar_segundo_golpe). A Investida com Escudo (B) tambem pode ser cancelada: o passo lateral entre combos (ATACAR pausa entre combos) JA faz isso — depois do B, a IA nao fica parada na recuperacao da animacao, ela reposiciona de lado e comeca o proximo ciclo. Suporte Brink I/II na Pancada faz o primeiro golpe preparar o atordoamento mais rapido sem gastar o atordoamento — procurar esse suporte. NAO deixar a Pancada terminar a animacao completa: RB entra no instante do primeiro impacto.",
+      "fonte": "YouTube LexD 'Warrior Tech: Ep. 3' (https://www.youtube.com/watch?v=svv8OBfJI_8) + Exiled Ascendants Slam Warrior — guia-aprendizado.md Videos YouTube 07/12/2026"
+    },
+    "confianca_inimigo": {
+      "descricao": "CONFIANCA (glossario IA + confianca-06.py, 08/12/2026): cada deteccao tem uma confianca 0-1; so vira inimigo confirmado com >= 0.6. Formula: barra 0.6 / movimento 0.4 / dano 0.3, +0.1 por leitura extra (max +0.2), +0.2 tomou dano, +0.2 chefe perto, teto 1.0. Reproduz as regras antigas: barra 2 leituras = 0.7; movimento sozinho 2 = 0.5 (rejeitado); movimento 3 = 0.6; movimento+chefe 2 = 0.7. O limiar vira 1 numero configuravel (sensor.confianca_min) em vez de 2 regras separadas. O overlay mostra CF0.8 quando confirma.",
+      "fonte": "glossario-ia.md + confianca-06.py (conf=0.6, iou=0.7)"
+    },
+    "iou_dedup": {
+      "descricao": "IoU (confianca-06.py, 08/12/2026): duas caixas de barra com IoU >= 0.7 (sensor.iou_min) sao a MESMA deteccao — deduplicadas antes de contar. Evita contar 1 inimigo como 2 e o combo B5 disparar errado.",
+      "fonte": "confianca-06.py"
+    },
+    "humanizacao": {
+      "descricao": "HUMANIZACAO (guia de movimentos humanos, 08/12/2026, de João): a IA nao pode ser perfeita/repetitiva. Reacao ALEATORIA 180-450 ms entre ver um inimigo NOVO e o 1o golpe (SO 1o golpe/exploracao; NUNCA em rajada, critico, revidar ou defesa contra chefe); desvio +-12 px na mira/aproximacao; hesitacao 12% (0,25-0,6 s) antes do 1o golpe do combo (fora de combate critico/rajada/revidar/chefe); sequencias variaveis aproximar/atacar/recuar em ordens diferentes quando seguro (nunca em rajada/critico/revidar/chefe); aproximacao erra o angulo em ate 5 graus. Antes: reacao fixa 250 ms, hesitacao 4% (200 ms), variacao 5 graus. Testes 392/392. (execucao.tempo_reacao_min/max_ms, desvio_alvo_px, hesitacao_prob/min/max_ms, sequencias_variaveis, variacao_aproximar_graus).",
+      "fonte": "guia-movimentos-humanos.md + reacao-humana.py + desvio-humano.py + hesitacao-humana.py + sequencias-variaveis.py (João, 08/12/2026)"
+    },
+    "taxa_aprendizado": {
+      "descricao": "TAXA DE APRENDIZADO (glossario IA, 08/12/2026): quanto o ajuste pos-morte muda por morte. 1.0 = passo atual (afastar +0,5 s, frasco +2%). Taxa alta demais oscila e nao aprende bem; baixa demais aprende devagar. (aprendizado.taxa).",
+      "fonte": "glossario-ia.md"
+    },
+    "tags_passivas": {
+      "descricao": "ERRO 11 — PONTOS PASSIVOS: nao distribuir pontos passivos sem entender o que aumenta o dano — ler as TAGS da habilidade (Ataque vs Magia, projetil/area, tipo de dano) antes de escolher. Dano de fogo NAO e necessariamente magia: uma habilidade de fogo do tipo ATAQUE nao ganha nada com 'dano magico aumentado'. Para o Darkmaister, so valem nos com as tags das habilidades dele (Ataque / slam / corpo a corpo / area / fisico). VERIFICADO 08/12/2026 — Implacavel (ponto restante): +15% armadura, +0,5% regen, +10 FOR — nenhum bonus depende de tag de dano (armadura e regen sao defesa; FOR escala o dano corpo a corpo do Guerreiro), entao NAO cai na armadilha do ERRO 11 e continua sendo a alocacao certa do ponto restante.",
+      "fonte": "Reel Zyraan @zyraantv — ERRO 11 - pontos passivos (instagram.com/reel/Dgp6lyEB957/), 08/12/2026",
+      "tags_validas": [
+        "Ataque",
+        "slam",
+        "corpo a corpo",
+        "area",
+        "fisico"
+      ],
+      "nao_usar": [
+        "dano magico aumentado"
+      ]
+    },
+    "epoca": {
+      "descricao": "EPOCA (glossario IA, 08/12/2026): 1 rodada = 1 epoca — uma volta completa de treino (jogar + ajustar). Mais epocas = mais aprendizado, ate um limite (ajustes limitados, taxa 1.0). O log marca 'EPOCA N' no inicio da rodada e o resumo traz a epoca.",
+      "fonte": "glossario-ia.md"
+    },
+    "precisao_deteccao": {
+      "descricao": "PRECISAO DE DETECCAO (glossario IA, 08/12/2026): acertos vs erros do SENSOR — confirmadas / (confirmadas + rejeitadas). Diferente da precisao de ataque (golpes sem inimigo). 100% = toda deteccao virou inimigo confirmado. (precisao_deteccao_pct(), no resumo e no snap de 3 min).",
+      "fonte": "glossario-ia.md"
+    },
+    "pular_quadros": {
+      "descricao": "PULAR QUADROS (pular-quadros.py, 08/12/2026): DECISAO — NAO aplicado no loop principal. Analisar 1 e pular 2 triplicaria a confirmacao do inimigo (2 leituras: ~120 ms -> ~360 ms) e perderia barras breves; o gargalo era o custo POR quadro, e o uint8/int16 ja baixou o tick ao vivo de ~116 ms para ~81 ms. Se o tick voltar a passar de 100 ms, pular so os detectores caros (item/inventario) a cada 3 ticks, nunca HP/mana/barra/chefe.",
+      "fonte": "pular-quadros.py (PULAR_QUADROS = 2) — avaliado, nao aplicado"
+    },
+    "interagiveis_progressao": {
+      "descricao": "PROGRESSAO (Joao, 08/12/2026 — 'tem coisas no mapa que voce tem que interagir'): alavancas, selos, altares, portais e waypoints usam o MESMO prompt verde A — a IA interage com QUALQUER prompt quando seguro, sem distinguir loot de progressao (sem OCR nao da para ler o texto do prompt). Se o A abrir um PAINEL/DIALOGO (waypoint/NPC), conta como ABERTO, nao como falha — o prompt do mundo some so quando o painel fecha. O A acerta o prompt MAIS PROXIMO: com Cantaro/Talisma por perto, o prompt do waypoint so aparece colado na pedra, pelo lado oeste (~100 px).",
+      "fonte": "Joao 08/12/2026 + navegacao manual do waypoint 00:30-00:45"
+    },
+    "goldrim": {
+      "descricao": "Goldrim (Felt Cap unico, Nv. 10, 17 DES): +(25-35)% a todas as resistencias elementais, +(30-50) evasao, +10% raridade. Drop aleatorio mundial a partir de area Nv. 10, sem fonte especifica; pode sair de Orb of Chance num Felt Cap. E a solucao em 1 slot para o raio em 1% do Darkmaister: com +35% o raio vai a 36% e a vida efetiva contra raio sobe de 774 para ~1197. Prioridade maxima de pickup/equip quando aparecer.",
+      "fonte": "metabot.gg / Fextralife — Goldrim, 08/12/2026 (via Agent Reach / busca web)"
+    },
+    "bonus_permanente_raio": {
+      "descricao": "Bonus permanente de +10% resistencia a raio nas Sisters of Garukhan, Spires of Deshar (Ato 2): ativar o santuario antes de matar Torgul; depois disso todas as estatuas acordam. E permanente, nao ocupa slot — rota obrigatoria depois de Keth.",
+      "fonte": "Mobalytics — How To Complete Act 2, 08/12/2026"
+    },
+    "combo_chefe_terremoto": {
+      "descricao": "Contra chefes: Terremoto no chao do chefe + Golpe com Maca (X) enquanto o chao espera explodir, recastar Terremoto ao expirar; quando o chefe estiver Primed for Stun (anel amarelo), Esmaga-Ossos (RB) e depois os 2 golpes da Pancada Giratoria (o 2o golpe doi mais em inimigo atordoado). No Ato 2, Salto Impactante (LB) com suporte Brink substitui a Pancada para abrir o combo + Esmaga-Ossos.",
+      "fonte": "Mobalytics Slam Titan / Exiled Ascendants, 08/12/2026"
+    },
+    "ordem_ato2": {
+      "descricao": "Ordem dos 3 ramos do Mapa do Deserto: 1) Mastodon Badlands -> Bone Pits (reliqua do Sol); 2) Keth -> Cidade Perdida -> Buried Shrines (Essencia da Agua); 3) Vale dos Titas -> Titan Grotto (Rubi da Chama). Fazer Keth antes do Vale da as 2 reliquias antes do altar e melhora os drops de gemas.",
+      "fonte": "Odealo Act 2 / Mobalytics, 08/12/2026"
+    },
+    "inventario_hp_critico": {
+      "descricao": "NUNCA abrir o inventario com HP critico ou com barra de chefe/raro na tela. MEDIDO 08/12/2026 na rodada 8 (video): inventario aberto em t=104 com overlay HP 5,7% e chefe por perto; orbe coberto por 3 s (t=104-106) sem leitura de HP/mana — a IA ficou cega no pior momento. Se precisar ver item, so com HP >= 70% e longe do chefe.",
+      "fonte": "analise-rodada8 video (08/12/2026) — quadro t=104, overlay HP 5,7% + INVENTARIO aberto"
+    },
+    "overlay_hp_diverge": {
+      "descricao": "O HP do overlay da IA DIVERGE do texto Vida X/652 do jogo em quedas rapidas: em t~43 o overlay marcava 29,9% enquanto o jogo mostrava 374/652 (57,4%) — 27 pontos de diferenca; em t~65 overlay 98,9% vs jogo 565/652 (86,7%) — 12 pontos. Em t~47 e t~87-88 a diferenca foi <=2 pontos. REGRA: antes de concluir HP critico ou morte, conferir o texto Vida X/652 do jogo, nao so o overlay; nao registrar morte sem o texto Vida em 0 ou a tela de morte.",
+      "fonte": "analise-rodada8 video (08/12/2026) — quadros f_009/f_010/f_014/f_018 conferidos"
+    },
+    "processo_gstack": "Antes de codar: pensar e planejar; depois: revisar, testar, relatar (loop gstack). Revisao com olhos frescos e checagem de seguranca antes de sincronizar ao PC."
   },
   "rota": {
     "bonus_permanentes_ato2": [
@@ -147,7 +286,7 @@
     ],
     "prioridade_mapa": "icones com '+' no mapa dao bonus permanente — fazer 100% deles"
   },
-  "versao": 2,
+  "versao": 3,
   "unicos_ato2": [
     {
       "nome": "Pecado Original",
@@ -346,14 +485,17 @@
   },
   "mapas": {
     "vale_dos_titas": {
-      "descricao": "Terreno rochoso vermelho (nivel 23) com desfiladeiros e bolsos de pedra — a pedra vermelha confunde o detector de barra de inimigo (falso positivo corrigido: barra de verdade e fina, w 16-90, h 2-6, proporcao >= 4, preenchimento >= 0,55).",
-      "saida_keth": "Rumo OSO a partir da saida da Caravana/Gruta; seguir pela borda externa.",
+      "descricao": "Terreno rochoso vermelho (nivel 23) com desfiladeiros e bolsos de pedra — a pedra vermelha confunde o detector de barra de inimigo (falso positivo corrigido: barra de verdade e fina, w 16-90, h 2-6, proporcao >= 4, preenchimento >= 0,55). CORRECAO 07/12/2026: o Vale NAO leva a Keth a pe — e o ramo da missao A Crown of Stone, nao de A Cidade das Sete Aguas; a viagem para Keth e pelo Mapa do Deserto na Caravana.",
       "marcos": [
         "rochas vermelhas (nao sao inimigos)",
         "desfiladeiros de pedra (cantos que travam)",
-        "reliquias no altar (Ancient Vows)"
+        "reliquias no altar (Ancient Vows)",
+        "3 Selos Antigos perto de checkpoints",
+        "Clasped Entry: 3 cranios de pedra juntos"
       ],
-      "perigo": "Chefe Maraketh Renascido — rajadas de -20% a -30% de HP por tick; 7 mortes em 07/12/2026. Reengajar so com HP >= 70% e mana >= 30%."
+      "perigo": "Chefe Maraketh Renascido — rajadas de -20% a -30% de HP por tick; 7 mortes em 07/12/2026. Reengajar so com HP >= 70% e mana >= 30%.",
+      "missao": "A Crown of Stone: ativar os 3 Selos Antigos (Rajendra, Shakti, Sundari — texto verde, perto de checkpoints, qualquer ordem) para abrir a Clasped Entry (formacao rochosa trancada, icone vermelho no minimapa, cercada por 3 grandes cranios de pedra / 3 montanhas pontudas juntas; a rocha desmorona sozinha ao se aproximar) -> Titan Grotto -> Dais of Reckoning -> Zalmarath, o Colosso -> Flame Ruby -> entregar a Zarka.",
+      "recompensa_permanente": "Altar de Reliquias (Ancient Vows): oferecer a Reliquia do Cla Kabala + Reliquia do Sol (Bone Pits) -> +1 slot de charme; escolher 30% mais cargas de charme ganhas (recomendado) ou 30% mais duracao do efeito. Essence of Enhancement em algum lugar da zona."
     },
     "keth": {
       "descricao": "Deserto (nivel 21), mapas procedurais — navegar por marcos, nao por coordenadas.",
@@ -366,14 +508,488 @@
         "Shrine of Hotak perto do checkpoint",
         "Abandoned Shrine dentro de predio intacto (bau: amuleto magico + ouro; emboscada de areia — limpar antes, nunca abrir cercado/sem frascos)"
       ],
-      "rota_cidade_perdida": "Entrada no canto diagonalmente oposto ao Ponto de Rota — seguir pela borda externa da zona ate o canto oposto; o terreno muda de areia aberta para pedra pavimentada perto da entrada.",
+      "rota_cidade_perdida": "Entrada no canto diagonalmente oposto ao Ponto de Rota — seguir pela borda externa; rota Fextralife: leste, depois norte, seguir a parede da esquerda para o sul, leste-nordeste ate a ponte para a plataforma no meio de arena em forma de lagrima (entrada da Cidade Perdida). O terreno muda de areia aberta para pedra pavimentada perto da entrada. Seguir o sentido para onde a entrada aponta costuma levar ao chefe (Kabala).",
       "perigo": "NUNCA deixar o Darkmaister parado em Keth: inimigos rondam o checkpoint e matam parado, sem piloto nem pausa. Serpentes dao dano de raio/veneno — resistencia a raio em 1% e o ponto fraco.",
-      "depois": "Cidade Perdida -> Buried Shrines (entrada diretamente oposta a entrada da Cidade Perdida) -> Azarian -> Essencia da Agua -> falar com Zarka."
+      "depois": "Cidade Perdida -> Buried Shrines (entrada diretamente oposta a entrada da Cidade Perdida) -> Azarian -> Essencia da Agua -> falar com Zarka.",
+      "kabala": "Venom Pit no terco do meio; checkpoint ao lado de um predio redondo grande semi-enterrado. Recompensa: +2 pontos passivos de conjunto de armas + gema de habilidade Nv. 6/7 (Nv. 7 se Keth for o 2o/3o ramo feito). Cuidado: paredes de osso + slam; sair do Poco quando as paredes subirem.",
+      "nivel": "Nivel 21 (base; ramos do meio escalam com a ordem em que sao feitos)."
     },
     "navegacao_ia": {
       "descricao": "A IA memoriza setores onde travou (grade de 120 px) e pune o setor por 60 s x numero de punicoes (max 300 s), persistindo entre rodadas em ia-visual-movimento.json.",
       "fuga_canto": "1a travada: desvio 90 graus por 12 s; 2a: volta 180 graus por 10 s + salto LB; 3a: nova direcao 135 graus por 60 s + salto LB. Explorar usa o rumo da maior abertura (minimapa/visao) quando todos os rumos caem em setores punidos.",
-      "fonte": "aprendizado ao vivo 07/12/2026 — 10 travadas na rodada 16:22 e mortes em Keth"
+      "fonte": "aprendizado ao vivo 07/12/2026 — 10 travadas na rodada 16:22 e mortes em Keth",
+      "regras_mapa": [
+        "Mapas sao procedurais: nunca decorar coordenadas — navegar por MARCOS (checkpoint, poco, ponte, arena em lagrima, 3 cranios de pedra, parede da esquerda) e pela regra do 'lado oposto' (entrada da proxima zona fica no canto oposto a entrada atual).",
+        "Viagem entre zonas NAO e a pe: e pelo Mapa do Deserto na Caravana (ou waypoint). Nao andar OSO esperando sair do Vale para Keth.",
+        "Em zona de corredores estreitos (Cidade Perdida), puxar inimigos para sala aberta antes de lutar.",
+        "Seguir o marcador vermelho de missao no minimapa quando ele existir (Selos Antigos e Clasped Entry aparecem nele).",
+        "Waypoint existe em toda zona do Ato 2 — usar para voltar rapido a Caravana em vez de andar de volta.",
+        "ABRACAR A PAREDE (YouTube Keyson, 07/12/2026): colar numa parede e seguir SEMPRE o mesmo lado dela — nao voltar 180° a cada beco sem saida. Keth: saida oposta ao inicio, borda externa. Cidade Perdida: 2 retangulos, ponte em V nos cantos do 1o (Tumba Dourada la), fim do 2o tem azulejo em forma de asa. Buried Shrines: 2 retangulos, 2 pontes gemeas, parede para o leste, Coracao de Keth com azulejo em forma de coroa.",
+        "Ordem dos 3 ramos do deserto: Badlands -> Keth -> Vale por ULTIMO (cada chefe final sobe o nivel dos ramos restantes). O Darkmaister ja fez o Vale primeiro — Keth esta mais dificil, mas com drops de gema melhores."
+      ]
+    },
+    "cidade_perdida": {
+      "descricao": "Nivel 22 (base; escala com a ordem dos ramos). Salas amplas ligadas por corredores estreitos — Sand Spirits e Terracotta Soldiers batem em sequencia no corredor: puxar para sala aberta, nunca lutar no corredor.",
+      "rota_buried_shrines": "Entrada dos Buried Shrines diretamente oposta a entrada da Cidade Perdida.",
+      "recompensas": "Tumba Dourada: Gema de Espirito sem lapidar garantida (Nv. 6/7). Besouro raro: joia magica. Sarcogago raro: gema de espirito.",
+      "opcional_pular": "Ninth Treasure of Keth na Galleria (perto de checkpoint): opcional, so dropa uma joia — pular.",
+      "fonte": "Fextralife Game Progress Route + Game8, 07/12/2026"
+    },
+    "buried_shrines": {
+      "descricao": "Nivel 23 (base). Duas regioes grandes; a entrada do Coracao de Keth fica no fim oposto da 2a regiao.",
+      "marcos": [
+        "duas pontes com packs magicos garantidos (limpar se precisar de XP)",
+        "sala Elemental Offering: UM vaso so — fogo, agua ou raio, cada um da um anel com aquela resistencia",
+        "Vestibulo das Chuvas (entrada do Santuario de Halani)"
+      ],
+      "elemental_offering": "Vaso de RAIO primeiro para o Darkmaister (raio em 1% e o ponto fraco); vaso de FOGO se o raio ja estiver resolvido (Azarian usa fogo). So 1x por instancia.",
+      "azarian": "Azarian, the Forsaken Son, no Coracao de Keth: 2 slams + chao em chamas; arena com 1 braseiro em cada canto — se qualquer ataque acertar um braseiro ele explode; se os 4 explodirem so o centro fica seguro. Nao mirar AoE nos cantos, ficar atras dele. Depois: entrar no Santuario da Deusa da Agua, falar com Halani, usar as Everburning Cinders na estatua para acende-la, pegar a Essencia da Agua das cinzas, voltar e falar com Zarka (recompensa: gema de suporte sem lapidar).",
+      "fonte": "Fextralife Game Progress Route + Game8 + Mobalytics, 07/12/2026"
+    },
+    "atlas_endgame": {
+      "descricao": "FUTURO — nao agora (Darkmaister Nv. 27, Ato 2). O link 'Maps' da Fextralife e sobre o endgame: depois da campanha (Normal + Cruel), Doryani no Ziggurat Refuge apresenta o Atlas of Worlds.",
+      "atlas": "Mapa infinito que se expande; cada circulo e um portal para um mapa. Azul = acessivel, cinza = pode progredir ate ele, verde = ja completo. So se anda para nos adjacentes.",
+      "waystones": "Item consumivel para entrar num mapa; o tier da Waystone define o nivel dos monstros (comeca no 65; tier 5 = 69-70). Prefixos aumentam recompensa, sufixos aumentam o perigo (e o drop de Waystones). 3 Waystones do mesmo tier na bancada de reforja = 1 de tier maior. Subir Waystones para pelo menos magico (azul).",
+      "regras": "1 vida por mapa — se morrer, o mapa se perde. 6 portais por mapa. Chefe nem sempre existe: sem chefe, precisa matar todos os monstros raros da zona.",
+      "mecanicas": "Precursor Artifacts (antigos Shrines: buff temporario), Strongboxes (loot + monstros, limpar tudo), Essences (monstros em cristais, dropam essencias de crafting).",
+      "fonte": "Fextralife Maps + Mobalytics Endgame + Game8 Mapping Guide, 07/12/2026"
     }
+  },
+  "materiais_coletar": {
+    "fonte": "guias gamesnews.gg/afktimes/cheatinfo (07/12/2026)",
+    "moeda_guardar": [
+      "Exalted Orb",
+      "Divine Orb",
+      "Chaos Orb (nao gastar em gear da campanha, sao a moeda de troca)"
+    ],
+    "moeda_usar_campanha": [
+      "Orb of Transmutation",
+      "Orb of Augmentation",
+      "Regal Orb",
+      "Orb of Alchemy (melhorar gear da campanha)"
+    ],
+    "moeda_outros": [
+      "Jeweller's Orb (mais suporte na gema)",
+      "Artificer's Orb (soquete p/ runa)",
+      "Vaal Orb"
+    ],
+    "gemas": [
+      "Uncut Skill Gem",
+      "Uncut Support Gem",
+      "Uncut Spirit Gem (cortar na hora p/ subir a habilidade principal; gemas nao ganham XP de kill)"
+    ],
+    "reliquias": [
+      "Kabala Clan Relic (Keth, texto verde, cai de inimigo comum)",
+      "Sun Clan Relic (Bone Pits) — Ancient Vows: altar perto do waypoint do Vale dos Titas, buff 30% cargas de charme OU 15% recuperacao de mana do frasco"
+    ],
+    "ouro": "ouro do chao pega sozinho (Always Highlight); vende raros identificados no NPC",
+    "frascos": "trocar por tier maior quando cair: Giant (Nv 23) agora, Colossal (Nv 30)",
+    "salvage": "itens com qualidade vao p/ Salvage Bench (moeda de qualidade); itens com soquete viram Artificer Shards (10 = 1 Artificer Orb); raros de 6 mods viram Regal Shards",
+    "vender": "raros identificados valem mais ouro; Hooded One identifica gratis (sem Wisdom Scroll)",
+    "ignorar": [
+      "branco normal sem qualidade/soquete",
+      "magico do chao (so vale no inventario se for melhor)"
+    ]
+  },
+  "missao": {
+    "nome": "A Cidade das Sete Águas",
+    "passos": [
+      "Vale dos Titãs -> Keth (OSO)",
+      "Keth -> Cidade Perdida (leste, canto oposto ao waypoint)",
+      "Cidade Perdida -> Buried Shrines (entrada oposta)",
+      "Buried Shrines -> Azarian -> Essência da Água (Halani + Everburning Cinders)",
+      "Voltar a Zarka na caravana"
+    ],
+    "opcional_keth": [
+      "Kabala Clan Relic (texto verde)",
+      "Kabala, Constrictor Queen (Livro de Especialização)",
+      "Ninth Treasure of Keth (joia aleatoria)",
+      "Golden Tomb (Gema de Espírito sem lapidar)"
+    ],
+    "opcional_shrines": [
+      "Elemental Offering (resistencia a raio/frio/fogo — raio e o ponto fraco)"
+    ],
+    "opcional_ascendencia": [
+      "Balbala, a Traidora (Traitor's Passage): Djinn Barya = chave do Trial of the Sekhemas (ascendencia)"
+    ]
+  },
+  "controle_xbox360": {
+    "fonte": "guia-controle-xbox360-poe2.py (Joao, 07/12/2026) — ATENCAO: mapeamento GENERICO, nao e a barra do Darkmaister",
+    "barra_real_darkmaister": {
+      "LT": "habilidade pre-existente (redemoinho, nao identificada)",
+      "LB": "Salto Impactante Nv.7",
+      "A": "ataque basico / interagir / pegar itens",
+      "X": "Golpe com Maça Nv.8 (principal)",
+      "Y": "Pancada Giratória Nv.6",
+      "B": "Investida com Escudo Nv.5",
+      "RB": "Esmaga-Ossos Nv.6",
+      "RT": "Erguer Escudo Nv.1 (segurar p/ bloquear)",
+      "D-pad cima": "frasco de vida",
+      "D-pad direita": "frasco de mana",
+      "D-pad baixo/esq/dir": "navegacao em menus",
+      "View": "abre MAPA + JOGO PAUSADO (nao inventario — inventario abre com tecla I)",
+      "Start": "menu do jogo",
+      "analogico esquerdo": "mover",
+      "analogico direito": "mirar"
+    },
+    "divergencias_guia": {
+      "B": "guia diz Esquivar/Rolar — real: Investida com Escudo (esquiva/rolar e via passo lateral + LB, nao B)",
+      "X": "guia diz Pocao de Vida — real: Golpe com Maça (frasco de vida e D-pad cima)",
+      "Y": "guia diz Pocao de Mana — real: Pancada Giratória (frasco de mana e D-pad direita)",
+      "LT": "guia diz Habilidade principal/Ataque fraco — real: redemoinho nao identificado",
+      "RT": "guia diz Ataque principal — real: Erguer Escudo",
+      "LB/RB": "guia generico Habilidade 1/2 — real: LB=Salto Impactante, RB=Esmaga-Ossos",
+      "Back": "guia diz Mapa completo — real: View abre mapa E pausa o jogo; inventario e tecla I"
+    },
+    "iguais_ao_guia": [
+      "A = interagir/pegar itens",
+      "Start = menu",
+      "analogicos = mover/mirar"
+    ],
+    "regra": "NUNCA trocar a barra real pelo guia — guia e so referencia geral"
+  },
+  "movimentacao_guia": {
+    "fonte": "guia-movimentacao-poe2.py (Joao, 07/12/2026) — completado: opcoes 4 (praticar sequencias), 5 (dicas), 6 (sair)",
+    "licoes": [
+      "mover entre ataques (ataca -> move -> ataca)",
+      "desviar de projetil: passo lateral, cruzar a linha de fogo (nao correr para tras em linha reta)",
+      "recuar com vida baixa: sair primeiro, curar em seguranca, voltar com HP >= 70%",
+      "circular no inimigo",
+      "olhar as bordas da tela (inimigos aparecem antes do centro)",
+      "clicar no CHAO para se posicionar"
+    ],
+    "incorporado_na_ia": {
+      "passo_lateral_entre_combos": "pausa entre combos reposiciona 90 graus (contado: passos_laterais)",
+      "desviar_projetil": "rajada/dano a distancia (sem inimigo perto) = passo lateral + RT, nao recuo para tras",
+      "recuar_vida_baixa": "RECUPERAR LONGE ja existia (HP < 35%, 60% vs chefe; volta com HP >= 70%)",
+      "bordas_da_tela": "deteccao de parede/travada ja usa as bordas"
+    },
+    "anti_repeticao": "PARAR E REAVALIAR nao repete a melhor abertura tentada ha <120 s (o bolso e o mesmo — repetia o eixo (0,19000) <-> (0,-19000)); o fallback do explorar alterna abertura e abracar-parede quando a abertura falhou ha <30 s."
+  },
+  "wiki_fextralife": {
+    "fonte_principal": "https://pathofexile2.wiki.fextralife.com/Path_of_Exile_2_Wiki",
+    "versao_referencia": "1.0.0 Full Release — notas oficiais 08/12/2026 (pathofexile2.com/br/community/post/683); numeros do Early Access 0.5.5 podem ter mudado — rever apos 11/12",
+    "classes_guerreiro": {
+      "descricao": "Guerreiro: classe de Forca, corpo a corpo, armas grandes, slams pesados, atordoamento e bloqueio. Lento para andar — botas com velocidade de movimento sao obrigatorias. 20 habilidades ativas de maca.",
+      "ascendencias": {
+        "recomendacao": "Tita — slams, armadura e vida bruta; e a ascendencia do combo Y->RB->X que o Darkmaister ja usa. Decisao do Joao; a IA so recomenda.",
+        "tita": "Giant's Blood: empunhar arma de 2 maos com uma mao + escudo (requisitos de atributo triplicados, vida por FOR cortada pela metade); Stone Skin +50% armadura do peitoral; Mysterious Lineage +15% vida maxima.",
+        "warbringer": "Gritos de guerra + totens + quebra de armadura (Anvil's Weight, Ancestral Spirits).",
+        "smith_of_kitava": "Forja a propria arma lendaria; exige armadura corporal NORMAL (branca) — nao serve com o peitoral atual.",
+        "desbloqueio": "Trial of the Sekhemas; chave Djinn Barya da Balbala, na Traitor's Passage (opcional Ato 2)."
+      }
+    },
+    "gemas": {
+      "ativas_max": 9,
+      "como_funciona": "Uncut Skill Gem -> escolher habilidade no menu Gemcutting; Uncut Support Gem -> suporte vai DENTRO da gema de habilidade (nao no equipamento). Gemas NAO ganham XP matando — so com Uncut Gem de nivel maior. Suportes podem ser trocados a vontade, sem custo. Qualquer classe pode usar qualquer gema (precisa do atributo e da arma certa).",
+      "suportes_recomendados": {
+        "Y Pancada Giratoria": "Combate Proximo + Brutalidade (+ Fist of War)",
+        "RB Esmaga-Ossos": "Execucao + Onda de Choque de Impacto",
+        "X Golpe com Maca": "Furia + Poder Excessivo",
+        "LB Salto Impactante": "Chao Pisoteado"
+      },
+      "procurar_gema": "Perfect Strike (matador de chefe: segurar ate piscar branco-quente e soltar); Explosao Vulcanica ja esta no inventario (nao aprendida)."
+    },
+    "arauto": {
+      "nome": "Arauto Vulcanico (Herald of Ash)",
+      "status": "LIGADO, 30 de Espirito (70/100 livres)",
+      "efeito": "Inimigos mortos com overkill >=20% da vida maxima explodem (raio 1 m) e incendeiam vizinhos por 3 s, com 16,67-23% do dano de overkill. Requisito: Nv. 10, 25 FOR, arma marcial. Suportes: Magnified Area, Precision.",
+      "outras_persistentes_avaliar": "Time of Need (sobrevivencia), War Banner (dano contra chefe), Overwhelming Presence (atordoamento) — SO com Espirito livre conferido; NAO ligar nenhuma sem o Joao decidir."
+    },
+    "charms_frascos": {
+      "charms": "Disparam SOZINHOS quando a condicao acontece; recarregam matando, no Poco e no checkpoint. Cada cinto da 1 slot (ate 3). Topaz Charm Nv. 5: +25% raio por 4 s ao tomar dano de raio. Antidote Nv. 24: remove veneno + imunidade 3 s. Thawing: congelamento. Staunching: sangramento. Ruby: +25% fogo.",
+      "charme_prioridade_darkmaister": "Topaz Charm (remedio imediato do raio 1%) e Antidote Charm (veneno de Keth).",
+      "frascos": "Vida e mana, recarregam ao matar. Tier atual: Gigante (Nv. 23); proximo: Colossal (Nv. 30).",
+      "escudo_energia": "Recarrega 12,5% do maximo por segundo apos 4 s sem perder vida nem escudo. Dano de caos remove o DOBRO do escudo — o Pecado Original converte dano elemental em caos, entao o escudo dura menos; a vida e a camada que segura."
+    },
+    "resistencias_detalhe": {
+      "teto_efetivo": 75,
+      "teto_maximo": 90,
+      "penalidade_por_ato": {
+        "Ato 1": 0,
+        "Ato 2": -10,
+        "Ato 3": -20,
+        "Ato 4": -30,
+        "Interludio 54-59": -40,
+        "Interludio 60-64": -50,
+        "Endgame 65+": -60
+      },
+      "precisa_bruto_para_75": {
+        "Ato 2": 85,
+        "Ato 3": 95,
+        "Ato 4": 105,
+        "Endgame": 135
+      },
+      "darkmaister_ato2": "Raio 1% efetivo = precisa de 85% bruto para 75%. Um golpe de 1000 de raio tira 990 dele; com 75% tiraria 250.",
+      "bonus_permanentes": "Beira (Ato 1) +10% gelo; Irmas de Garukhan (Espiras de Deshar, Ato 2) +10% raio; Blackjaw (Ato 3) +10% fogo. Caos NAO tem penalidade de ato.",
+      "exposicao": "Exposure tira -20% por 4 s — vale ficar ACIMA de 75% bruto (overcap).",
+      "anel_topazio": "Implicito +20-30% raio; anel rola ate +45% de uma resistencia, +16% de todas, +27% de caos."
+    },
+    "chefes_ato2": {
+      "rathbreaker": "Vastiri Outskirts, fisico + hienas: matar hienas rapido com AoE, ficar no meio da arena.",
+      "rudja": "Mawdun Mine, fogo + granadas: desviar da granada no wind-up (rolar na hora do golpe, nao antes); Ruby Charm ajuda.",
+      "jamanra_rei": "Halani Gates, fisico/fogo/raio: nao desviar do slam da espada cedo demais — esperar o golpe, rolar atraves dele.",
+      "iktab_ekbab": "Bone Pits, dupla: baixar a vida dos dois, matar Iktab primeiro; cuidado com chao eletrizado.",
+      "kabala": "Keth — ja no guia (paredes de osso, mergulho, cobras = janela).",
+      "azarian": "Buried Shrines — ja no guia (braseiros, ficar atras).",
+      "zalmarath": "Titan Grotto, fisico/fogo, golpes enormes: ficar perto do braco inferior, usar a adaga como abrigo contra os feixes; matar os adds explosivos aos 40% de vida.",
+      "jamanra_abominacao": "Dreadnought, chefe final do Ato 2, fisico/fogo/raio, 2 fases + intermissao: NAO mata de um golpe — mata quem fica com 30% de vida por 1 s sem frasco. Tempestade de areia 15 s (dano ~30/s -> ~500/s): ir IMEDIATO para tras da Asala (canto sup/inf esquerdo), nao bater no chefe, matar so os atendentes; depois da tempestade, janela segura de dano (chefe se recupera por segundos). ECONOMIZAR frascos: chegar na fase final com 3-5 cargas (recarregam aos 65%). Fase 2: pilares de raio + redemoinho -> ir para o CENTRO, nao para a borda. Overhead Sword Slam e o maior matador; Ten Thousand Spears e Machinegun Portals na fase 4. Ficar perto e atras dele. Preparo: >= 700 vida efetiva, >= 10/s regen, raio 50-75%."
+    }
+  },
+  "missoes_secundarias": {
+    "vale_dos_titas_crown_of_stone": {
+      "nome": "A Crown of Stone",
+      "zona": "Vale dos Titãs",
+      "objetivo": "Ativar os 3 Selos Antigos (Rajendra, Shakti, Sundari) e abrir a Clasped Entry",
+      "detalhe": "Selos com texto verde, perto de checkpoints, qualquer ordem; Clasped Entry = rocha trancada, icone vermelho no minimapa, cercada por 3 cranios de pedra — desmorona sozinha ao se aproximar -> Titan Grotto -> Dais of Reckoning -> Zalmarath, o Colosso -> Flame Ruby -> entregar a Zarka",
+      "recompensa": "Flame Ruby; Altar de Reliquias: +1 slot de charme",
+      "prioridade": "MAXIMA no mapa atual (Joao, 07/12/2026 18:59: terminar a missao desse mapa logo)"
+    },
+    "reliquias_ancient_vows": {
+      "nome": "Relíquias / Ancient Vows",
+      "zona": "Vale dos Titãs",
+      "objetivo": "Pegar Relíquia do Clã Kabala (verde) e Relíquia do Sol e oferecer no altar",
+      "recompensa": "+1 slot de charme (escolher 30% mais cargas de charme)"
+    },
+    "abandoned_shrine": {
+      "nome": "Abandoned Shrine",
+      "zona": "Keth",
+      "objetivo": "Achar o santuário abandonado dentro de prédio intacto e abrir o baú",
+      "detalhe": "Bau: amuleto magico + ouro; emboscada de areia ao abrir — limpar os inimigos ANTES, nunca abrir cercado/sem frascos",
+      "recompensa": "Amuleto magico + ouro"
+    },
+    "kabala_venom_pit": {
+      "nome": "Kabala / Venom Pit",
+      "zona": "Keth",
+      "objetivo": "Derrotar Kabala, Constrictor Queen, no Venom Pit",
+      "recompensa": "Livro de Especializacao (+2 pontos passivos de conjunto de armas) + gema Nv. 6/7"
+    },
+    "elemental_offering": {
+      "nome": "Elemental Offering",
+      "zona": "Buried Shrines",
+      "objetivo": "Oferecer UM vaso no altar elemental",
+      "detalhe": "UM vaso so — RAIO primeiro (raio em 1% e o ponto fraco)",
+      "recompensa": "Resistencia elemental permanente"
+    },
+    "trial_sekhemas": {
+      "nome": "Trial of the Sekhemas (Ascendência Titã)",
+      "zona": "Caravana Ardura",
+      "objetivo": "Fazer o Trial of the Sekhemas com a chave Djinn Barya da Balbala",
+      "recompensa": "Ascendencia Tita"
+    }
+  },
+  "interagiveis": {
+    "prompt": "No modo Controle, bau/barril/vaso/santuario/alavanca/portal/waypoint usam o mesmo prompt verde do botao A (circulo verde ~18 px). Sem OCR nao da para ler o texto do prompt — a IA usa a POSICAO do prompt.",
+    "regra_seguranca": "So interage sem inimigo confirmado/hostil, sem chefe, HP >= 50% e sem estar tomando dano. Abandoned Shrine: limpar antes de abrir (emboscada de areia).",
+    "confirmacao": "Prompt tem que sumir por 2 s apos o A; 3 tentativas sem abrir bloqueiam o ponto ate o fim da rodada.",
+    "depois_de_abrir": "O que cair de bom e coletado pelo Equipamento (item no chao por cor/tier)."
+  },
+  "waypoint": {
+    "sabe": [
+      "reviver no checkpoint (via reviver-feeder externo — IA para ao morrer)",
+      "entrar em zona nova pelo Gerenciador de Instancia com A",
+      "rota de viagem pelo Mapa do Deserto na Caravana (em texto)",
+      "abrir o painel do waypoint com o prompt verde A (desde 07/12/2026)",
+      "escolher destino no painel do Mapa do Deserto com pin calibrado (mouse + D-pad, desde 07/12/2026 23:47)"
+    ],
+    "nao_sabe": [
+      "andar sozinha ate o waypoint sem o marcador azul do minimapa (seguir marcador azul implementado 23:47, passo 0 da missao)",
+      "calibrar pins do Mapa do Deserto sem print real (pendente: pin de Keth)"
+    ],
+    "resposta_joao": "Parcialmente: revive no checkpoint sim, entra em zona nova sim, abre o painel do waypoint sim — mas viajar sozinha escolhendo o destino no Mapa do Deserto ainda nao.",
+    "navegacao_painel": {
+      "descricao": "No painel PONTOS DE CONTROLE, D-pad CIMA move a selecao entre os pins (LB/RB nao ciclam visivelmente); o painel NAO mostra o nome da zona (so 'Ir ao Ponto de Controle') — o destino e escolhido pela posicao relativa e a chegada e verificada por confirmar_viagem. O pin azul ao norte do Vale e o proprio waypoint do Vale (viajar para ele nao sai do lugar); os pins de Keth/Caravana ficam a oeste, fora da vista inicial (panear com D-pad ESQUERDA). Mouse nao verificado neste painel (o hover nao mostrou tooltip nem trocou o modo; clique no pin nao testado).",
+      "fonte": "navegacao manual 08/12/2026 00:00-00:15 + 00:30-00:45"
+    },
+    "prompt_competicao": {
+      "descricao": "O prompt do waypoint compete com Cantaro (pote) e Talisma de Cascagris — o A acerta o MAIS PROXIMO. Para abrir o waypoint: quebrar os potes ao redor com A primeiro, ou andar ate ficar colado na pedra pelo lado oeste. O mouse-digital so executa 1 comando por vez (move-click existe); em modo Controle, cliques de mouse na interface sao ignorados.",
+      "fonte": "navegacao manual 08/12/2026 00:30-00:50"
+    },
+    "pins_calibrados": {
+      "Vale dos Titãs (norte, checkpoint do Lich)": [
+        722,
+        415
+      ],
+      "Vale dos Titãs (sul)": [
+        722,
+        755
+      ],
+      "Caravana": "a oeste, fora da vista inicial — panear com D-pad ESQUERDA no painel; ainda nao calibrado",
+      "Keth": "NAO e pin de waypoint. Caminho: painel -> Caravana -> mesa do Mapa do Deserto na Caravana -> Keth (maquina do mapa do deserto pendente)",
+      "medido_em": "08/12/2026 02:18, prints print-wp-painel-0207.jpg e print-wp-selecao-caravana-0219.jpg",
+      "viagem_confirmada": "08/12/2026 02:20: D-pad BAIXO + A viajou do waypoint norte para o waypoint sul do Vale (painel fechou + loading + zona mudou). O prompt verde A do waypoint so aparece colado na pedra, lado oeste; no waypoint sul o prompt nao apareceu em nenhuma posicao testada (em cima, oeste, SO, parado, perto, longe)."
+    },
+    "calibrar_oeste": "Pin da Caravana fica a OESTE, fora da vista inicial do painel: a IA paneia com D-pad ESQUERDA (max 4 toques), detecta os pins azuis no frame do painel e salva o pin a oeste do pin do Vale. Keth NAO e pin de waypoint: painel -> Caravana -> mesa do Mapa do Deserto na Caravana -> Keth (pin a LESTE do atual no Mapa do Deserto).",
+    "chegou": "Marcador AZUL a <45 px no minimapa = chegou no waypoint: NAO seguir o azul (empurrava o personagem para dentro da pedra — 53 travadas em 532 s na rodada 05:54). Parar de seguir e procurar o prompt do painel (lado oeste da pedra; passo de 2 s para o oeste a cada 30 s sem prompt)."
+  },
+  "talentos_distribuicao": {
+    "regra": "A IA LE a arvore e RECOMENDA — NUNCA aloca ponto sozinha. So aplica depois que o Joao aprovar.",
+    "ordem": [
+      {
+        "prioridade": "Vida maxima",
+        "motivo": "sobreviver a rajada de -73% num tick vale mais que dano; raio em 1%"
+      },
+      {
+        "prioridade": "Resistencia a raio",
+        "motivo": "ponto fraco: vida efetiva contra raio so 774 (fogo 1126)"
+      },
+      {
+        "prioridade": "Forca / dano fisico com maca",
+        "motivo": "nos de Forca, Esmagamento Brutal, Esmagador de Cranios, Dividir a Terra"
+      },
+      {
+        "prioridade": "Armadura",
+        "motivo": "Metal Robusto, Implacavel — armadura 48% hoje"
+      },
+      {
+        "prioridade": "Soquete de joia",
+        "motivo": "so depois dos nos de vida"
+      }
+    ],
+    "livro_especializacao": "Ja usado (+2 pontos de conjunto de armas). Os pontos aqui sao os passivos normais de level."
+  },
+  "navegacao_minimapa": {
+    "onde": "Minimapa no canto superior direito (x 1180-1440, y 5-200). Vermelho = objetivo/saida; azul/ciano = waypoint.",
+    "regra": "Com o marcador vermelho visivel e sem inimigo, a IA segue ELE por 10 s (rumo da missao/saida) em vez do rumo fixo OSO. A fuga de canto continua com prioridade.",
+    "marcos_por_zona": {
+      "Vale dos Titãs": "3 Selos Antigos perto de checkpoints; Clasped Entry cercada por 3 cranios de pedra",
+      "Keth": "poco -> checkpoint + escadas -> pedra pavimentada -> ponte para arena em forma de lagrima; seguir a parede da esquerda para o sul",
+      "Cidade Perdida": "entrada oposta a entrada; puxar para sala aberta, nunca lutar no corredor"
+    },
+    "anti_travamento": "Setores punidos (escala com reincidencia), abracar a parede sempre do mesmo lado (lado_parede), fuga 90/180/135 graus, PARAR E REAVALIAR na 3a travada."
+  },
+  "viagem_waypoint": {
+    "ativar": "Andar perto do waypoint + A (Interagiveis) ativa — o painel de viagem abre em seguida e a IA registra o waypoint ativado (ia-visual-waypoints.json).",
+    "viajar": "IMPLEMENTADO 07/12/2026 23:47 (ViagemWaypoint._navegar_passo): com o pin do destino CALIBRADO (config waypoint.pins, medido num print real do painel), clica no pin com o mouse virtual; se nao viajar em 5 s, tenta D-pad + A (cursor sai do pin da zona atual em direcao ao pin do destino); se falhar, fecha com B. A chegada e confirmada (painel fechou + tela de carregamento >= 2 s + frame vivo) e o passo da missao avanca para a zona do destino. Sem pin calibrado, NAO viaja no escuro — fecha com B. PENDENTE: calibrar o pin de Keth num print real do Mapa do Deserto (candidatos nao verificados: (530,610) e (810,700)).",
+    "missoes_que_exigem": "Vale dos Titas -> Keth (Mapa do Deserto na Caravana); A Cidade das Sete Aguas inteira depende de viagem entre zonas.",
+    "sabe": [
+      "reviver no checkpoint (feeder externo)",
+      "entrar em zona nova (Gerenciador de Instancia A)",
+      "abrir painel do waypoint (prompt A)",
+      "ativar waypoint novo (A perto dele)"
+    ],
+    "nao_sabe": [
+      "escolher destino no Mapa do Deserto",
+      "andar sozinha ate o waypoint (sem detector por nome)"
+    ]
+  },
+  "aprendizado_pos_morte": {
+    "regra": "A cada morte a IA identifica o erro exato e corrige os comandos na hora (limitado, so na sessao): rajada -> afastar +0,5 s e frasco chefe +2%; chefe -> RECUPERAR LONGE chefe +5%; canto -> setor punido x2 e lado da parede invertido.",
+    "registro": "ia-visual-aprendizado-mortes.json (max 20 mortes) + resumo da rodada (aprendizado_morte). Pontuacao PySC2: -10 por morte.",
+    "bug_corrigido_19h02": "Tela de login/desconectado (HP 0 + mana 0) ficava 4 min em 'LEITURA invalida' + B em loop. Agora: tela escura por mais de 60 s PARA a rodada (nao e morte, e login/desconectado)."
+  },
+  "autoavaliacao": {
+    "regra": "A cada rodada a IA compara com a anterior: ataques/min, mortes, travadas, ataques sem inimigo, HP minimo e pontos PySC2.",
+    "veredito": "MELHORIA VALIDA so se os pontos subiram E as mortes nao subiram; PIOROU se os pontos cairam; SEM MELHORA se iguais. A IA nao reverte codigo sozinha — a reversao e decisao do Joao/agente, com os numeros na mao.",
+    "onde": "resumo da rodada (autoavaliacao) + log AUTOAVALIACAO."
+  },
+  "manutencao_19h02": {
+    "o_que_aconteceu": "07/12/2026 19:02: jogo na tela de login (CONECTAR) com 'Ocorreu uma desconexao inesperada'. Cliente conecta em sao.login.pathofexile2.com:21271 (15 ms) e o servidor derruba na hora, toda tentativa (19:06, 19:07, 19:08, 19:09). Sites de status dizem servidores online; o fechamento dos reinos para a 1.0 e so em 10/12 (23h PST). Provavel: reinicio/migracao do reino Sao Paulo no fim das ligas (07/12 PST) — o jogo esta efetivamente fora do ar para o Joao agora. IA pausada (PARAR 19:06:35); nao religar rodada ate o login voltar."
+  },
+  "kick_joao": {
+    "fonte": "Videos da propria live do Joao na Kick (kick.com/jonlives), gravacao hora-20261205-223204.mp4 (1h, 22:32-23:32 05/12/2026), analisada em 08/12/2026: 360 frames (1/10s) + picos de movimento + 9 frames em resolucao total.",
+    "evidencia": {
+      "mapa_deserto_1200s": "Joao com o Mapa do Deserto aberto (VIAJAR), HP 574/574, Escudo 109/109 — viaja pelo mapa, nao a pe.",
+      "caravana_690s": "Tela de carregamento A Caravana Ardura — ele viaja de waypoint em waypoint.",
+      "waypoint_1730s": "Parado EM CIMA do Ponto de Rota (brilho azul), HP 574/574 cheio — so viaja com HP cheio.",
+      "sekhema_asala_1220s": "Na mesa do Mapa do Deserto em Sekheima Asala (Sertao dos Mastodontes), HP 574/574.",
+      "ponte_180s": "Segurando inimigos numa ponte estreita com a Sekhema Asala (gargalo), HP 594/594.",
+      "combate_470s": "No meio do bolo, explosoes de fogo do Arauto Vulcanico ao redor, HP 594/594 — mergulha com AoE (Pancada Giratoria) em vez de kitear de longe."
+    },
+    "padroes": [
+      "Viajar por waypoint/mapa do deserto primeiro; andar a pe so dentro da zona. (A IA ja faz: viagem_waypoint + missao primeiro.)",
+      "So avancar com HP e escudo CHEIOS — entre lutas, esperar o escudo recarregar. (A IA ja faz: RECUPERAR escudo, HP<65% + 4s sem dano + sem inimigo.)",
+      "Mergulhar no meio do pack com AoE (Pancada Giratoria Y + Arauto) em vez de atacar de longe. (A IA ja faz: combo Y->RB->X.)",
+      "Usar gargalos (pontes/corredores) para segurar inimigos quando houver. (Nao implementado: precisa de leitura de terreno; ideia futura.)",
+      "Frascos sempre com carga antes da luta (1 e 2 cheios nos frames). (A IA ja bebe com HP<85% / 90-95% vs chefe.)"
+    ],
+    "aplicado_na_ia": "Nenhuma regra nova: os padroes 1, 2, 3 e 5 ja existiam no codigo e os videos do proprio Joao CONFIRMAM que estao certos — a IA joga como ele joga. O padrao 4 (gargalos) fica como ideia futura. Conhecimento registrado aqui e em ia-visual-evolucao.md.",
+    "o_que_nao_usar": "Joao joga de mouse+teclado (cursor visivel, Q/W/E/R); a IA joga de controle virtual (ViGEm) porque o jogo ignora input remoto de mouse/teclado. Nao trocar o modo de entrada por causa dos videos."
+  },
+  "ocr": {
+    "descricao": "OCR com tesseract 5.4 (instalado no PC 08/12/2026 via winget UB-Mannheim.TesseractOCR). Le o que a visao por cor nao le: nome do item no chao (runa x unico), rastreador de missoes (coluna direita) e nome da zona (banner). NUNCA roda no tick: thread separada com fila; o loop so enfileira e colhe. Sem tesseract, a IA joga so por cor.",
+    "usos": [
+      "rotulo de item unico no chao -> runa se o nome diz Runa/Rune",
+      "rastreador de missoes a cada 180 s (log)",
+      "banner da zona apos viagem confirmada (log)"
+    ],
+    "limites": "easyocr NAO usado (torch pesado, lento sem GPU); tesseract leva ~0,2-1 s por crop e so roda fora do tick"
+  },
+  "runa_tempestade": {
+    "descricao": "Runa da Tempestade Menor: +10% resistencia a dano eletrico em armaduras. Solucao do ponto fraco (raio 1%). Achada no chao as 02:27 de 08/12/2026, nao coube (inventario cheio) e a instancia resetou com o relog do jogo as 05:49 — a runa se perdeu. Tier proprio (prioridade maxima) via OCR do nome; a cor da etiqueta e dourada como a de unico e nao separa.",
+    "encaixe": "encaixa numa armadura com soquete (manual, na Caravana — a IA so pega e avisa, nao encaixa sozinha; o Pecado Original nunca e tocado)"
+  },
+  "patch_1_0": {
+    "fonte": "https://pathofexile2.com/br/community/post/683",
+    "estudado_em": "08/12/2026",
+    "lancamento": "11/12/2026 11h PST = 16h BRT; reinos fecham 10/12 23h PST = 11/12 04h BRT (12h de manutencao p/ download, jogo ~150 GB)",
+    "campanha": "6 atos completos; Atos 5 e 6 em Oriath (24 areas, 18 chefes unicos novos, +20 encontros Campeao Raro, +120 bases novas); Interludes removidos; fim: Ordem do Crepusculo e a Besta",
+    "progresso_historia": "denominador agora sao os 6 atos (antes: 3 Normal + 3 Cruel do Early Access). Darkmaister: Ato 1 feito + Ato 2 ~50% = 1,5/6 = ~25% — o numero nao mudou, o denominador sim",
+    "darkmaister_early_access": "personagem do Early Access continua acessivel, migrado p/ liga permanente do Early Access (ligas Runes of Aldur/Forbidden Rites encerraram 07/12 PST). Liga Conquerors of Wraeclast (Varric, tropas, castelos, reforja com modificador fraturado) e endgame novo sao p/ personagem novo na liga — nao mudam o Darkmaister agora",
+    "guerreiro_maca": {
+      "molten_forge": "nova habilidade de maca — procurar a gema (detalhes nao estao nas notas, so o nome)",
+      "mace_rework": "penalidade de velocidade de ataque removida de muitas habilidades de maca; virou Added Attack Time que escala com velocidade de ataque — em geral mais rapidas com maca de 2 maos, parecidas ou levemente melhores com 1 mao (Darkmaister: 1 mao + escudo)",
+      "boneshatter_RB": "agora da Cargas de Resistencia ao atordoar (1 normal/magico, 2 raro, 3 unico); velocidade 100% da base (era 60%) + 0,45s Added Attack Time; qualidade 20% mais dano fisico (era velocidade de ataque). Cargas de Resistencia = reducao de dano — priorizar RB ao atordoar",
+      "rolling_slam_Y": "qualidade agora 20% mais Area de Efeito (era quebrar armadura 40% do dano)",
+      "earthquake": "sem restricao de criar chao irregular sobre chao existente; velocidade 100% (era 75%) + 0,2s; detonacao em vez de duracao",
+      "leap_slam_LB": "+0,65s Added Attack Time + ate 0,5s pela distancia; uso minimo 0,65s — fuga continua valendo",
+      "perfect_strike": "agora pode carregar andando — matador de chefe, procurar a gema",
+      "titan_earthbreaker": "35% de chance Surpassing de slams causarem Aftershock extra (era 25%) — reforca a escolha Titan",
+      "aftershock": "todas as fontes de chance de Aftershock agora sao Surpassing, valores aumentados",
+      "duas_maos": "maca de 2 maos ~1,3x o dano da de 1 mao (era ~1,4x); bases de maca com velocidade levemente menor (ex.: 1,4 -> 1,35 ataques/s)"
+    },
+    "arauto_vulcanico": "Arauto de Cinzas agora incendeia como 30-49% do dano de overkill em fogo (era 17,67-23%/s); funcionamento igual, corrige bugs de ignicao",
+    "arvore_passiva": {
+      "reembolso_gratis": "personagens existentes ganharam reembolso GRATIS da arvore — Joao pode realocar os pontos do Darkmaister",
+      "guerreiro": "22 passivas novas de Fissura na secao do Guerreiro; 37 de Totem (Guerreiro/Druida)",
+      "soquetes_joia": "soquetes sairam das estradas principais; agora 63 soquetes atras de Notaveis; comando /reclaimjewels devolve joias perdidas ao inventario",
+      "removidos_da_arvore": "quase todas as fontes de chance critica, quebra de armadura, cegueira, atordoamento leve e empalamento; fontes de carga maxima reduzidas (+2 virou +1)",
+      "frascos": "passivas de frasco melhoradas — recuperacao de vida 10% -> 20%, mana 10% -> 25%, cargas/s 0,1 -> 0,25"
+    },
+    "itens": {
+      "goldrim": "NAO mencionado nas notas — sem mudanca declarada; continua o alvo nº 1 p/ resistencia a raio",
+      "pecado_original": "NAO mencionado — sem mudanca; nao trocar",
+      "titanrot_cataphract": "reformulado — Cannot be Light Stunned + Stone Ward (guarda ao prevenir dano); versoes existentes NAO recebem a mudanca",
+      "hrimnors_hymn": "Aftershock extra agora acumula (bug corrigido)",
+      "novos_unicos": "+60 unicos novos listados (ex.: Abyssus, Kaom's Roots, Windripper, Daresso's Defiance) e muitos reformulados — conferir drops no Ato 5/6 e no endgame"
+    },
+    "novas_classes": "Duelista (Cavaleiro, Mestre de Armas) e Sombra (Assassino, Infiltrador) — nao afetam o Darkmaister; personagem novo se o Joao quiser",
+    "atencao_pos_lancamento": "numeros de habilidades/itens podem mudar na 1.0 — rever DPS do X (Golpe com Maca 267,3) e do RB, e a barra, depois do patch de 11/12; IA parada das 04h as 16h BRT em 11/12 (reinos fechados)",
+    "decisao_joao_08_12": "Continuar o Darkmaister (Nv. 27), NAO comecar do zero. Liga Conquerors e classes novas (Duelista/Sombra) ficam para depois, se ele quiser; foco continua no Darkmaister.",
+    "sessao_0812": {
+      "controle_virtual_morto": "Steam Input tinha RELIGADO p/ o PoE 2 (UseSteamControllerConfig=1 no bloco 2694490 do localconfig.vdf) e o jogo voltou p/ CLIQUE PARA SE MOVER com Deteccao Automatica ligada — controle virtual ignorado das 05:54 as 07:14. Correcao: fechar jogo+Steam, regex 1->0 so no bloco 2694490, user_input_mode=gamepad, Deteccao Automatica DESLIGADA (ini). Verificado 07:14: prompts de controle na tela e stick move o personagem.",
+      "foco": "ESC/teclado so chegam ao jogo se ele for trazido p/ frente no MESMO processo (tecla-esc-foco.py). Jogo perde o foco facil (captura de tela, teste XInput, janela do Terminal do feeder) — MuseTrazerJogo antes de qualquer input.",
+      "caravana_calibrada": "pin Caravana Ardura [167,731] calibrado pela IA (waypoint.pins) — panear D-pad ESQUERDA no painel.",
+      "morte_0715": "Rodada 07:10-07:15 (280 s): controle funcionando, 24,5 ataques/min (antes 0), travadas 7 (antes 22), mas MORTE por rajadas do chefe -31%/-46%/-43% num tick ao sul do checkpoint (esqueletos verdes). Aprendizado pos-morte persistido: afastar apos rajada 2,5 s, frasco vida contra chefe 95%. Pontos -12 -> 97.",
+      "reviver": "Reviver-feeder (D-pad BAIXO 600 ms + A 800 ms) reviveu na 1a tentativa as 07:36; Darkmaister vivo no checkpoint do Vale, HP cheio.",
+      "correcoes_binarias": "CORRECOES BINARIAS (Joao, 08/12/2026): cada detector/decisao vira um SIM/NAO claro. Config binario.*: chaves liga/desliga por fonte de deteccao (barra/movimento/dano — desligar zera a contribuicao). Funcao decisoes_binarias(): 9 booleanos de uma vez — inimigo (confianca >= 0.6), chefe, perigo (rajada >= 10% ha <= 10 s), critico (HP < 25% ou mana < 10%), pode_interagir (HP >= 50% e sem dano), travado (>= 1,2 s sem se mover), chefe_colado (chefe <= 200 px), pode_atacar (inimigo E NAO perigo E NAO critico), deve_fugir (critico OU perigo). O overlay mostra BIN I/P/C/A/F (S/N). Testes 410/410.",
+      "rajada_e_frasco": "RAJADA E FRASCO (Joao, 08/12/2026 — \"RAJ -81%\" suspeito + frasco em spam com HP 81% sem inimigo): (1) CONFIRMACAO BINARIA DE RAJADA — 1 tick sozinho pode ser leitura errada do orbe; a rajada so vira SIM no tick seguinte, se o HP continuar baixo (nao voltou mais da metade da queda); se voltou = leitura falsa, ignorada e contada (n_rajada_falsa). A resposta (recuo + frasco urgente) atrasa so 1 tick (~80 ms). (2) GUARDA ANTI-SPAM DE FRASCO — fora de combate (sem inimigo/chefe/rajada) o frasco de vida so sai com HP < 60%; em combate valem os limiares normais. (3) TETO DO FRASCO CHEFE 95% -> 90% (o aprendizado empurrava o limiar para 95% e o frasco saia aos 94% HP). Testes 415/415."
+    }
+  },
+  "referencia_endgame": {
+    "descricao": "REFERENCIA FUTURA (Reel Francis Poe, 08/12/2026): Huntress Spirit Walker Nv. 94 matou 5 chefes de endgame em menos de 4 s cada — o mais rapido em 1,8 s contra The Bone Colossus. ENDGAME, nao e o foco do Darkmaister (Nv. 27, Guerreiro, Ato 2) agora: registrado so como referencia do que um chefe de endgame pode durar com a build pronta. Nao copiar a build (Huntress nao e Guerreiro de Maca) e nao mudar o foco atual (Vale/Keth, resistencia a raio, viagem, inventario, ponto Implacavel).",
+    "fonte": "https://www.instagram.com/reel/Dgpm7mSo0lc/"
+  },
+  "agent_reach": {
+    "escolha_joao": "2026-12-08 09:16 -03: comecar pelo Agent Reach (antes de FreeLLMAPI e Ponytail). SUBSTITUIDA em 2026-12-08 09:18 -03: Joao decidiu PULAR o Agent Reach — nao instalar; seguir com busca web direta para o aprendizado de guias/transcricoes de PoE 2, como ja estava funcionando. FreeLLMAPI e Ponytail tambem nao instalados.",
+    "decisao_final_joao": "2026-12-08 09:18 -03: pular o Agent Reach. Nao instalar. Aprendizado de guias/transcricoes continua por busca web direta. Registrado em guia-aprendizado.md (secao Agent Reach).",
+    "projeto_correto": "Panniantong/Agent-Reach, MIT, CLI Python so de LEITURA (YouTube, GitHub, Reddit, web etc., com transcricoes de videos). Nunca posta/comenta.",
+    "instalacao": "BLOQUEADA nesta sessao: agent-reach nao estava instalado (comando nao encontrado, ~/.agent-reach inexistente) e a guia de instalacao buscada na web foi sinalizada pela verificacao de seguranca do sistema, que proibiu seguir/executar o conteudo daquele documento. Nao foi instalado nada (nem uv, nem o pacote, nem FreeLLMAPI/Ponytail). RESOLVIDO em 2026-12-08 09:18 -03: Joao decidiu pular o Agent Reach — nao instalar.",
+    "aviso_pypi": "NUNCA instalar com pip install agent-reach: o pacote PyPI com esse nome e outro projeto, nao o Agent Reach.",
+    "funcao_cumprida_por_outro_meio": "O aprendizado que o Agent Reach faria (ler guias/transcricoes da web) foi feito nesta sessao por busca web direta, sem instalar nada, e registrado abaixo e no guia-aprendizado.md.",
+    "fontes_usadas_08_12": [
+      "https://mobalytics.gg/poe-2/guides/guythatdies-how-to-complete-act-2",
+      "https://exiledascendants.com/poe2/leveling-guides/warrior-slams",
+      "https://mobalytics.gg/poe-2/builds/slam-warrior-leveling-build",
+      "https://metabot.gg/en/path-of-exile-2/uniques/goldrim",
+      "https://pathofexile2.wiki.fextralife.com/Goldrim+Felt+Cap"
+    ]
+  },
+  "plugins_claude_code": {
+    "fonte": "Reel Gabriel Ventura @gabrielventurads, 02/12/2026, https://www.instagram.com/reel/DgdQbixRFqf/ — 3 plugins gratuitos do Claude Code. Estudado 08/12/2026; numeros conferidos nas fontes oficiais/busca.",
+    "ponytail": "DietrichGebert/ponytail, MIT, v5.3.3, ~206.945 stars. Regra unica em skills/ponytail/SKILL.md: reutilizar o que existe -> stdlib -> minimo que funciona. Benchmark proprio do autor (Claude Code, Opus 5.5, 39 tarefas, 5 runs): -53% codigo, -41% tempo, -26% custo, -45% tokens; 98% da logica arriscada com teste (vs 68% sem). Numeros do autor, nao garantia. JA APLICADO como regra de desenvolvimento neste projeto (nao como plugin instalado, pois nao usamos Claude Code aqui).",
+    "gstack": "github.com/garrytan/gstack, MIT, setup do Garry Tan (CEO Y Combinator). 23 skills/slash commands em loop Think->Plan->Build->Review->Test->Ship->Reflect, cada um com persona (CEO, designer, eng manager, reviewer, QA, CSO seguranca OWASP+STRIDE, release). Instalacao via clone em ~/.claude/skills/gstack + setup; precisa de Claude Code como host. NAO INSTALADO aqui (sem Claude Code). Aplicavel como PROCESSO manual: antes de codar, pensar/planejar; depois, revisar/testar/relatar — ja fazemos em parte com testes + autoavaliacao; adotar o /review e o /cso como checklist mental: revisar mudanca com olhos frescos e checar seguranca (nunca expor chave/senha, nunca mexer por dentro do jogo).",
+    "claude_code_setup": "Plugin oficial Anthropic, anthropics/claude-plugins-official, skill claude-automation-recommender, SO LEITURA: analisa o projeto e recomenda 1-2 automacoes por categoria (hooks, skills, MCP, subagentes, slash commands), nao muda nada sem permissao. Instalacao: /plugin install claude-code-setup@claude-plugins-official (so no Claude Code). NAO INSTALADO aqui. Aplicavel como ideia: fazer a mesma auditoria manualmente neste projeto — o que falta: hook/gancho de teste antes de sincronizar ao PC (ja fazemos: testes antes do sync), revisor paralelo (subagente de revisao), bloquear edicao de arquivos sensiveis (chave SSH, credenciais).",
+    "conclusao": "Nenhum dos 3 muda o jogo em si: sao ferramentas de desenvolvimento, nao de visao/jogo. O que aproveitamos: Ponytail (ja em uso como regra), o loop Think-Plan-Build-Review-Test-Ship-Reflect do gstack como disciplina, e a auditoria read-only do Claude Code Setup como checklist. Nada a instalar no Muse/PC por enquanto."
   }
 }
